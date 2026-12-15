@@ -445,6 +445,9 @@ code,
   }
 }
 
+.panel-head {
+  flex-wrap: wrap;
+}
 .node-top,
 .panel-head {
   display: flex;
