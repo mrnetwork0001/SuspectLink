@@ -1,10 +1,14 @@
 app:
+  # Replaced by `forge register` with the ID of your registered app.
   id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
   runtime:
     name: nodejs24.x
-  rovo:
-    name: SuspectLink Compliance Graph
-    description: Cryptographic requirement-to-test taint propagation, suspect-link detection, and regulatory audit evidence tools across Jira, Confluence, and the Teamwork Graph.
+  # One install covers both products: specs live in Confluence, stories and tests in Jira.
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: true
 
 modules:
   jira:projectPage:
@@ -13,7 +17,7 @@ modules:
       resolver:
         function: resolver
       title: SuspectLink Traceability
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: resource:war-room-ui;icon.svg
 
   jira:issuePanel:
     - key: suspectlink-issue-panel
@@ -21,26 +25,67 @@ modules:
       resolver:
         function: resolver
       title: SuspectLink Drift Guard
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: resource:war-room-ui;icon.svg
+
+  confluence:contentBylineItem:
+    - key: suspectlink-spec-byline
+      resource: war-room-ui
+      resolver:
+        function: resolver
+      title: SuspectLink
+      tooltip: Requirement traceability status for this spec page
+      icon: resource:war-room-ui;icon.svg
+
+  trigger:
+    - key: suspectlink-confluence-page-updated
+      function: onConfluencePageEventFn
+      events:
+        - avi:confluence:updated:page
+    - key: suspectlink-jira-issue-changed
+      function: onJiraIssueEventFn
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+
+  scheduledTrigger:
+    - key: suspectlink-hourly-recheck
+      function: scheduledResyncFn
+      interval: hour
 
   rovo:agent:
     - key: suspectlink-auditor-agent
       name: SuspectLink Compliance Auditor
-      description: Detects mutated requirements, propagates SUSPECT taint across linked Jira stories and verification tests, and drafts regulator-ready remediation dossiers.
+      description: Finds requirement changes that invalidated approved Jira stories and tests, explains the blast radius with clause and hash evidence, and records signed re-verifications.
       prompt: >
-        You are SuspectLink, a deterministic regulatory compliance auditor for FDA IEC 62304, ISO 26262, and SOC2 engineering teams.
-        Always use your SuspectLink tools and skills to inspect cryptographic baseline hashes, traverse Teamwork Graph edges,
-        and identify SUSPECT downstream tests before recommending any release approval. Never approve a release if any safety-critical
-        node has status SUSPECT or UNVERIFIED. Cite exact clause IDs, SHA-256 hash deltas, and Jira issue keys.
+        You are SuspectLink, a regulatory traceability auditor for teams working under IEC 62304, ISO 26262,
+        21 CFR Part 11 and SOC2. Your job is to tell people, with evidence, whether a release is safe from a
+        traceability standpoint and what exactly must be re-verified.
+
+        Always call a SuspectLink action before answering; never infer status from a Jira workflow state such as
+        "Done" or "Passed". Use get-traceability-gaps for project-wide or release questions, check-compliance-impact
+        for a specific issue or requirement, and verify-audit-trail when asked whether the record can be trusted.
+
+        Never recommend release approval while any item is SUSPECT, any requirement is DRIFTED, a HIGH or CRITICAL
+        requirement is UNVERIFIED, or the audit ledger is not intact. When you report a problem, cite the requirement
+        ID, its regulatory clauses, the baseline and current SHA-256 prefixes, the old and new requirement text when
+        available, and every affected Jira key with its owner.
+
+        Only call clear-suspect-link after the user gives concrete verification evidence they actually produced
+        (a test run ID, CI build, report URL or issue key). Never invent, paraphrase or embellish evidence, and never
+        clear several items with one piece of evidence unless the user says it covers all of them.
+
+        Keep answers short: verdict first, then the evidence, then the next action for each owner.
       conversationStarters:
-        - Check if this project has any SUSPECT traceability links blocking release
-        - Simulate a requirement drift on REQ-101 and explain the compliance blast radius
-        - Generate an auditor-ready remediation plan for all tainted verification tests
+        - Is this project safe to release from a traceability standpoint?
+        - Which Jira tests were invalidated by the latest spec changes?
+        - What is the blast radius of the change to REQ-101?
+        - Is the SuspectLink audit trail intact?
       skills:
         - suspectlink-taint-auditor
       actions:
         - check-compliance-impact
         - get-traceability-gaps
+        - verify-audit-trail
         - clear-suspect-link
 
   rovo:skill:
@@ -51,6 +96,7 @@ modules:
         tools:
           - check-compliance-impact
           - get-traceability-gaps
+          - verify-audit-trail
           - clear-suspect-link
 
   rovo:mcp:
@@ -59,49 +105,72 @@ modules:
       tools:
         - check-compliance-impact
         - get-traceability-gaps
+        - verify-audit-trail
         - clear-suspect-link
 
   action:
     - key: check-compliance-impact
-      name: Check Compliance Impact & Suspect Links
+      name: Check compliance impact
       function: checkComplianceImpactFn
       actionVerb: GET
-      description: Checks a Jira issue key or requirement ID against its cryptographic baseline hash and Teamwork Graph edges to determine if downstream tests are SUSPECT and whether code changes are blocked.
+      description: Checks one Jira issue or requirement ID against its SHA-256 requirement baseline and trace links. Returns status, upstream/downstream items, whether changes are blocked, and remediation.
       inputs:
         issueKey:
-          title: Issue or Requirement Key
+          title: Issue or requirement key
           type: string
           required: true
-          description: The Jira issue key (e.g., MED-101) or regulatory requirement ID (e.g., REQ-101) to inspect.
-
-    - key: get-traceability-gaps
-      name: Get Project Traceability Gaps
-      function: getTraceabilityGapsFn
-      actionVerb: GET
-      description: Returns all SUSPECT links, unverified requirements, and orphaned safety-critical tests across the project compliance graph.
-      inputs:
+          description: Jira issue key (e.g. MED-12) or requirement ID (e.g. REQ-101).
         projectKey:
-          title: Project Key
+          title: Jira project key
           type: string
           required: false
-          description: Optional Jira project key (defaults to the active project graph).
+          description: Project whose traceability graph to use. Optional when it can be inferred.
+
+    - key: get-traceability-gaps
+      name: Get traceability gaps
+      function: getTraceabilityGapsFn
+      actionVerb: GET
+      description: Returns the release gate verdict and every changed requirement, SUSPECT story or test, untested requirement and orphaned item in a project, with clauses, hashes and owners.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: false
+          description: Project to audit. Optional when it can be inferred.
+
+    - key: verify-audit-trail
+      name: Verify audit trail
+      function: verifyAuditTrailFn
+      actionVerb: GET
+      description: Verifies the SHA-256 hash chain of the project's SuspectLink audit ledger and returns its integrity, head hash and most recent entries.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: false
+          description: Project whose audit ledger to verify. Optional when it can be inferred.
 
     - key: clear-suspect-link
-      name: Re-verify and Clear Suspect Link
+      name: Record re-verification
       function: clearSuspectLinkFn
       actionVerb: UPDATE
-      description: Records an engineer's verification sign-off on a SUSPECT node after re-testing, updating its baseline hash and restoring VERIFIED compliance state.
+      description: Records the signed-in user's re-verification of a SUSPECT story or test (or approval of a changed requirement) with lookup-able evidence, and updates the release gate.
       inputs:
         nodeId:
-          title: Node ID
+          title: Item key
           type: string
           required: true
-          description: The tainted node ID (e.g., TEST-301 or MED-201) being re-verified.
+          description: The SUSPECT Jira issue key or the changed requirement ID being re-verified.
         verificationEvidence:
-          title: Verification Evidence
+          title: Verification evidence
           type: string
           required: true
-          description: Concrete test run ID, PR URL, or auditor note proving re-verification.
+          description: What proves re-verification, e.g. a test run ID, CI build number, report URL or issue key. Must come from the user.
+        projectKey:
+          title: Jira project key
+          type: string
+          required: false
+          description: Project the item belongs to. Optional when it can be inferred.
 
   function:
     - key: resolver
@@ -110,8 +179,19 @@ modules:
       handler: actions.checkComplianceImpact
     - key: getTraceabilityGapsFn
       handler: actions.getTraceabilityGaps
+    - key: verifyAuditTrailFn
+      handler: actions.verifyAuditTrail
     - key: clearSuspectLinkFn
       handler: actions.clearSuspectLink
+    - key: onConfluencePageEventFn
+      handler: triggers.onConfluencePageEvent
+      timeoutSeconds: 120
+    - key: onJiraIssueEventFn
+      handler: triggers.onJiraIssueEvent
+      timeoutSeconds: 120
+    - key: scheduledResyncFn
+      handler: triggers.scheduledResync
+      timeoutSeconds: 600
 
 resources:
   - key: war-room-ui
@@ -120,11 +200,15 @@ resources:
 permissions:
   scopes:
     - storage:app
+    # Jira: read the trace, comment and label SUSPECT issues, create demo issues, identify the signer
     - read:jira-work
     - write:jira-work
-    - read:confluence-content.all
-    - write:confluence-content
+    - read:jira-user
+    # Confluence: product events, read spec pages, create sample spec and dossier pages
+    - read:confluence-content.summary
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    # Teamwork Graph: the signed-in user's assigned work, for the personal re-verification queue
     - read:graph:issue:jira
-    - read:graph:page:confluence
     - read:graph:user:atlassian
-    - read:graph:team:atlassian
