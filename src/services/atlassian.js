@@ -17,7 +17,14 @@ class AtlassianHttpError extends Error {
   }
 }
 
+let clientOverride = null;
+/** Local preview / tests: route every product call to a fake. Never set in production. */
+function setForgeClientFactory(factory) {
+  clientOverride = factory;
+}
+
 function forgeClient(mode = 'user') {
+  if (clientOverride) return clientOverride(mode);
   const api = require('@forge/api');
   const ctx = mode === 'app' ? api.asApp() : api.asUser();
   return {
@@ -67,6 +74,7 @@ module.exports = {
   route,
   AtlassianHttpError,
   forgeClient,
+  setForgeClientFactory,
   pathOf,
   jiraJson,
   confluenceJson,

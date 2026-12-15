@@ -1,6 +1,7 @@
 node_modules/
 static/war-room/node_modules/
 static/war-room/dist/
+static/war-room/dist-preview/
 .env
 .DS_Store
 *.log
