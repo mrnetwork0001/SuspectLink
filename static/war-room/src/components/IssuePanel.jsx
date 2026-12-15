@@ -24,6 +24,21 @@ export default function IssuePanel() {
 
   if (!graph) return <div className="panel">{error || 'Checking traceability…'}</div>;
 
+  if (graph.untrackedProject) {
+    return (
+      <div className="panel">
+        <div className="panel-head">
+          <span className="node-key big">{graph.activeContext.issueKey}</span>
+          <span className="status-chip">NOT SET UP</span>
+        </div>
+        <p className="muted small">
+          SuspectLink is not tracking project {graph.activeContext.projectKey}. Open <strong>Apps → SuspectLink Traceability</strong>{' '}
+          in this project to link a Confluence spec and start tracing.
+        </p>
+      </div>
+    );
+  }
+
   const inspection = graph.activeIssueInspection;
   const issueKey = graph.activeContext.issueKey;
 

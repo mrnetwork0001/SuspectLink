@@ -8,7 +8,7 @@
 
 const Resolver = require('@forge/resolver').default;
 const { evaluateGraph, inspectComplianceTarget, diffStatuses } = require('./engine/taintEngine');
-const { loadGraph, resetGraph, getPageProjects, listProjects, assertProjectKey } = require('./services/storage');
+const { loadGraph, resetGraph, getPageProjects, listProjects, assertProjectKey, hasGraph } = require('./services/storage');
 const { forgeClient, route, jiraJson } = require('./services/atlassian');
 const {
   parsePageId,
@@ -80,7 +80,13 @@ function viewModel(evaluated, req, extra = {}) {
       issueKey,
       accountId: req?.context?.accountId || null,
     },
-    activeIssueInspection: issueKey ? inspectComplianceTarget(evaluated, issueKey) : null,
+    // Demo nodes can share keys with real issues (MED-201); never present demo data as a real issue's status.
+    activeIssueInspection:
+      issueKey && !evaluated.nodes.some((n) => n.key === issueKey && n.source === 'demo')
+        ? inspectComplianceTarget(evaluated, issueKey)
+        : issueKey
+          ? { found: false, query: issueKey }
+          : null,
     ...extra,
   };
 }
@@ -91,7 +97,17 @@ async function graphView(req, projectKey, extra) {
 
 // --- Reading -----------------------------------------------------------------------------------
 
-define('getGraphState', async (req) => graphView(req, await projectKeyOf(req)));
+define('getGraphState', async (req) => {
+  const projectKey = await projectKeyOf(req);
+  // The issue panel appears on every issue of every project: it must not create a graph by being viewed.
+  if (surface(req) === 'issue' && !(await hasGraph(projectKey))) {
+    return {
+      untrackedProject: true,
+      activeContext: { surface: 'issue', projectKey, issueKey: req?.context?.extension?.issue?.key || null },
+    };
+  }
+  return graphView(req, projectKey);
+});
 
 define('getMyQueue', async (req) => {
   const projectKey = await projectKeyOf(req);
