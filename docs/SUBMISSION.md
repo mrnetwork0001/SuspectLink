@@ -61,7 +61,7 @@ person or an AI agent decides to ship.
   **Confluence v2 API**. Calls run `asUser` when a person acts and `asApp` only for events and the schedule.
 - **React Custom UI**: one bundle for three surfaces, SVG connectors measured from the rendered layout, following the
   host's light or dark theme.
-- **56 tests** with `node:test`, including an end-to-end run of the whole loop against an in-memory fake of the Jira and
+- **62 tests** with `node:test`, including an end-to-end run of the whole loop against an in-memory fake of the Jira and
   Confluence endpoints, plus a local preview server that runs the real resolvers on the same fakes.
 
 ## Challenges we ran into

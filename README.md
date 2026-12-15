@@ -106,7 +106,7 @@ Requirements: Node.js 24 (≥ 24.22.1) for the Forge CLI, an Atlassian developer
 
 ```bash
 npm install && npm --prefix static/war-room install
-npm run verify                 # manifest schema check + 56 tests + UI build
+npm run verify                 # manifest schema check + 62 tests + UI build
 npm run forge -- login
 npm run forge -- register      # writes your app id into manifest.yml
 npm run deploy                 # verify, then forge deploy
@@ -133,7 +133,7 @@ This runs the real resolvers, triggers and engine against in-memory storage and 
 
 ## Tests
 
-`npm test` runs 56 deterministic tests with `node:test`. They cover the engine rules, Confluence parsing, ledger tamper and re-hash detection, Jira trace mapping and write-back, Rovo action context and identity checks, Teamwork Graph fallback, dossier escaping, and an end-to-end loop (link spec → trace Jira → edit page → event → Jira flagged → signed clearance → baseline promoted → ledger intact) against [fake Atlassian APIs](tests/helpers/fakeAtlassian.js). `npm run validate` checks `manifest.yml` against the schema bundled with the installed Forge CLI.
+`npm test` runs 62 deterministic tests with `node:test`. They cover the engine rules, Confluence parsing, ledger tamper and re-hash detection, Jira trace mapping and write-back, Rovo action context and identity checks, Teamwork Graph fallback, dossier escaping, and an end-to-end loop (link spec → trace Jira → edit page → event → Jira flagged → signed clearance → baseline promoted → ledger intact) against [fake Atlassian APIs](tests/helpers/fakeAtlassian.js). `npm run validate` checks `manifest.yml` against the schema bundled with the installed Forge CLI.
 
 ## Limitations and honest notes
 
