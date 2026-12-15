@@ -1,17 +1,19 @@
 {
   "name": "suspectlink",
   "version": "1.0.0",
-  "description": "SuspectLink — Cryptographic Requirement-to-Test Taint Propagation & Audit Traceability Graph for Atlassian Forge (Codegeist 2026)",
+  "description": "SuspectLink: cryptographic requirement-to-test traceability for regulated teams on Jira and Confluence (Atlassian Forge, Codegeist 2026)",
   "private": true,
   "type": "commonjs",
   "scripts": {
     "forge": "./node_modules/.bin/forge",
     "lint": "./node_modules/.bin/forge lint",
+    "validate": "node scripts/validate-manifest.js",
     "build:ui": "npm --prefix static/war-room run build",
     "build": "npm run build:ui",
     "test": "node --test tests/*.test.js",
-    "verify": "npm test && npm run build:ui",
-    "deploy": "npm run build:ui && ./node_modules/.bin/forge deploy"
+    "preview": "npm --prefix static/war-room run build -- --mode preview && node scripts/preview-server.js",
+    "verify": "npm run validate && npm test && npm run build:ui",
+    "deploy": "npm run verify && ./node_modules/.bin/forge deploy"
   },
   "dependencies": {
     "@forge/api": "^6.0.0",
