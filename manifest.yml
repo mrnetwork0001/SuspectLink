@@ -1,0 +1,130 @@
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x
+  rovo:
+    name: SuspectLink Compliance Graph
+    description: Cryptographic requirement-to-test taint propagation, suspect-link detection, and regulatory audit evidence tools across Jira, Confluence, and the Teamwork Graph.
+
+modules:
+  jira:projectPage:
+    - key: suspectlink-war-room
+      resource: war-room-ui
+      resolver:
+        function: resolver
+      title: SuspectLink Traceability
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  jira:issuePanel:
+    - key: suspectlink-issue-panel
+      resource: war-room-ui
+      resolver:
+        function: resolver
+      title: SuspectLink Drift Guard
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  rovo:agent:
+    - key: suspectlink-auditor-agent
+      name: SuspectLink Compliance Auditor
+      description: Detects mutated requirements, propagates SUSPECT taint across linked Jira stories and verification tests, and drafts regulator-ready remediation dossiers.
+      prompt: >
+        You are SuspectLink, a deterministic regulatory compliance auditor for FDA IEC 62304, ISO 26262, and SOC2 engineering teams.
+        Always use your SuspectLink tools and skills to inspect cryptographic baseline hashes, traverse Teamwork Graph edges,
+        and identify SUSPECT downstream tests before recommending any release approval. Never approve a release if any safety-critical
+        node has status SUSPECT or UNVERIFIED. Cite exact clause IDs, SHA-256 hash deltas, and Jira issue keys.
+      conversationStarters:
+        - Check if this project has any SUSPECT traceability links blocking release
+        - Simulate a requirement drift on REQ-101 and explain the compliance blast radius
+        - Generate an auditor-ready remediation plan for all tainted verification tests
+      skills:
+        - suspectlink-taint-auditor
+      actions:
+        - check-compliance-impact
+        - get-traceability-gaps
+        - clear-suspect-link
+
+  rovo:skill:
+    - key: suspectlink-taint-auditor
+      source:
+        dir: skills/suspectlink-taint-auditor
+      dependencies:
+        tools:
+          - check-compliance-impact
+          - get-traceability-gaps
+          - clear-suspect-link
+
+  rovo:mcp:
+    - key: suspectlink-mcp-server
+      name: SuspectLink Compliance MCP
+      tools:
+        - check-compliance-impact
+        - get-traceability-gaps
+        - clear-suspect-link
+
+  action:
+    - key: check-compliance-impact
+      name: Check Compliance Impact & Suspect Links
+      function: checkComplianceImpactFn
+      actionVerb: GET
+      description: Checks a Jira issue key or requirement ID against its cryptographic baseline hash and Teamwork Graph edges to determine if downstream tests are SUSPECT and whether code changes are blocked.
+      inputs:
+        issueKey:
+          title: Issue or Requirement Key
+          type: string
+          required: true
+          description: The Jira issue key (e.g., MED-101) or regulatory requirement ID (e.g., REQ-101) to inspect.
+
+    - key: get-traceability-gaps
+      name: Get Project Traceability Gaps
+      function: getTraceabilityGapsFn
+      actionVerb: GET
+      description: Returns all SUSPECT links, unverified requirements, and orphaned safety-critical tests across the project compliance graph.
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          required: false
+          description: Optional Jira project key (defaults to the active project graph).
+
+    - key: clear-suspect-link
+      name: Re-verify and Clear Suspect Link
+      function: clearSuspectLinkFn
+      actionVerb: UPDATE
+      description: Records an engineer's verification sign-off on a SUSPECT node after re-testing, updating its baseline hash and restoring VERIFIED compliance state.
+      inputs:
+        nodeId:
+          title: Node ID
+          type: string
+          required: true
+          description: The tainted node ID (e.g., TEST-301 or MED-201) being re-verified.
+        verificationEvidence:
+          title: Verification Evidence
+          type: string
+          required: true
+          description: Concrete test run ID, PR URL, or auditor note proving re-verification.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: checkComplianceImpactFn
+      handler: actions.checkComplianceImpact
+    - key: getTraceabilityGapsFn
+      handler: actions.getTraceabilityGaps
+    - key: clearSuspectLinkFn
+      handler: actions.clearSuspectLink
+
+resources:
+  - key: war-room-ui
+    path: static/war-room/dist
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.all
+    - write:confluence-content
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
