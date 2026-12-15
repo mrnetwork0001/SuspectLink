@@ -118,3 +118,14 @@ test('the same requirement ID on a second page is reported as a conflict', () =>
   assert.deepEqual(result.changes.map((c) => c.kind), ['conflict']);
   assert.equal(result.graph.nodes.find((n) => n.id === 'REQ-1').currentText, 'Owner page text here.');
 });
+
+test('titles derived from requirement text follow edits; curated titles do not', () => {
+  let { graph } = applySpecSnapshot(createEmptyGraph('P'), page(1), [{ id: 'REQ-1', text: 'Flow MUST NOT exceed 120 mL/hr.' }]);
+  ({ graph } = applySpecSnapshot(graph, page(2), [{ id: 'REQ-1', text: 'Flow MUST NOT exceed 150 mL/hr.' }]));
+  assert.equal(graph.nodes[0].title, 'Flow MUST NOT exceed 150 mL/hr.');
+
+  const demo = createDefaultWorkspaceGraph('MED');
+  const curated = demo.nodes.find((n) => n.id === 'REQ-101').title;
+  ({ graph } = applySpecSnapshot(demo, page(1), [{ id: 'REQ-101', text: 'Completely new text for the pump.' }]));
+  assert.equal(graph.nodes.find((n) => n.id === 'REQ-101').title, curated);
+});

@@ -56,6 +56,11 @@ function short(hash, n = 10) {
   return hash ? String(hash).slice(0, n) : '∅';
 }
 
+function titleFromText(text) {
+  const t = normalizeText(text);
+  return t.length > 90 ? `${t.slice(0, 87)}…` : t;
+}
+
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
@@ -686,7 +691,8 @@ function applySpecSnapshot(rawGraph, page, requirements, { actor = 'Confluence',
         id: r.id,
         type: 'REQUIREMENT',
         key: r.id,
-        title: r.text.length > 90 ? `${r.text.slice(0, 87)}…` : r.text,
+        title: titleFromText(r.text),
+        titleFromText: true,
         severity: r.severity || 'HIGH',
         owner: page.ownerName || 'Spec owner',
         source: 'confluence',
@@ -742,6 +748,7 @@ function applySpecSnapshot(rawGraph, page, requirements, { actor = 'Confluence',
     if (oldHash !== newHash || wasDeleted) {
       node.currentText = r.text;
       node.currentHash = newHash;
+      if (node.titleFromText) node.title = titleFromText(r.text);
       const backToBaseline = newHash === node.baselineHash;
       const kind = wasDeleted ? 'restored' : 'changed';
       changes.push({ requirementId: r.id, kind, oldHash, newHash, backToBaseline });
