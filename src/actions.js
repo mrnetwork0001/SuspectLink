@@ -1,118 +1,100 @@
 'use strict';
 
+/**
+ * Rovo actions. The same four actions back the Rovo agent, the rovo:skill and the rovo:mcp server
+ * (Cursor, Claude Code and other MCP clients). Every action returns an object, never throws, and
+ * reports errors as { ok: false, error } so the agent can explain them.
+ */
+
+const { forgeClient } = require('./services/atlassian');
 const {
-  evaluateGraph,
-  reverifyNode,
-  inspectComplianceTarget,
-} = require('./engine/taintEngine');
-const { loadGraph, saveGraph } = require('./services/storage');
+  resolveProjectKey,
+  impactReport,
+  gapsReport,
+  auditTrailReport,
+  clearSuspect,
+} = require('./services/compliance');
 
-/**
- * Rovo Agent & MCP Action: check-compliance-impact
- * Invoked by Rovo Studio Agents, Rovo Chat, or external IDE clients (Cursor / Claude Code) via rovo:mcp.
- */
-exports.checkComplianceImpact = async (payload = {}, context = {}) => {
-  const issueKey = payload.issueKey || context?.extension?.issue?.key || 'REQ-101';
-  const projectKey =
-    payload.projectKey ||
-    (issueKey.includes('-') && !issueKey.startsWith('REQ-') && !issueKey.startsWith('TEST-')
-      ? issueKey.split('-')[0]
-      : 'MED');
-
-  const raw = await loadGraph(projectKey);
-  const evaluated = evaluateGraph(raw);
-  const inspection = inspectComplianceTarget(evaluated, issueKey);
-
+/** Action payloads carry the inputs plus a `context`; some runtimes also pass a second context argument. */
+function invocation(payload = {}, context = {}) {
+  const pc = payload.context || {};
   return {
-    tool: 'check-compliance-impact',
-    projectKey,
-    dataSource: evaluated.dataSource,
-    releaseGateDecision: evaluated.releaseGate.decision,
-    complianceScore: evaluated.releaseGate.complianceScore,
-    ...inspection,
+    accountId: context?.principal?.accountId || pc.accountId || pc.principal?.accountId || context?.accountId || null,
+    contextProjectKey: pc.jira?.projectKey || pc.jira?.project?.key || context?.extension?.project?.key || null,
+    contextIssueKey: pc.jira?.issueKey || pc.jira?.issue?.key || context?.extension?.issue?.key || null,
   };
-};
+}
 
-/**
- * Rovo Agent & MCP Action: get-traceability-gaps
- * Returns all SUSPECT links, drifted requirements, unverified coverage gaps, and release verdict.
- */
-exports.getTraceabilityGaps = async (payload = {}) => {
-  const projectKey = payload.projectKey || 'MED';
-  const raw = await loadGraph(projectKey);
-  const evaluated = evaluateGraph(raw);
-
-  return {
-    tool: 'get-traceability-gaps',
-    projectKey,
-    dataSource: evaluated.dataSource,
-    releaseGate: evaluated.releaseGate,
-    driftedRequirements: evaluated.nodes
-      .filter((n) => n.status === 'DRIFTED')
-      .map((n) => ({
-        key: n.key,
-        title: n.title,
-        baselineHash: n.baselineHash.slice(0, 12),
-        currentHash: n.currentHash.slice(0, 12),
-        clauses: n.clauses,
-        textDelta: n.textDelta,
-      })),
-    suspectArtifacts: evaluated.nodes
-      .filter((n) => n.status === 'SUSPECT')
-      .map((n) => ({
-        key: n.key,
-        type: n.type,
-        title: n.title,
-        owner: n.owner,
-        taintSources: n.taintSources,
-        taintDepth: n.taintDepth,
-        clauses: n.clauses,
-      })),
-    unverifiedRequirements: evaluated.nodes
-      .filter((n) => n.status === 'UNVERIFIED')
-      .map((n) => ({
-        key: n.key,
-        title: n.title,
-        clauses: n.clauses,
-        reason: n.taintReasons[0],
-      })),
+function safe(tool, fn) {
+  return async (payload = {}, context = {}) => {
+    try {
+      return { ok: true, tool, ...(await fn(payload || {}, invocation(payload, context))) };
+    } catch (err) {
+      return { ok: false, tool, error: err.message };
+    }
   };
-};
+}
 
-/**
- * Rovo Agent & MCP Action: clear-suspect-link
- * Records engineer verification evidence and updates cryptographic baseline hashes.
- */
-exports.clearSuspectLink = async (payload = {}, context = {}) => {
-  const { nodeId, verificationEvidence, projectKey = 'MED' } = payload;
+let notifyClientFactory = () => forgeClient('app');
+/** Tests replace the Jira notification client (null disables notifications). */
+function setNotifyClientFactory(factory) {
+  notifyClientFactory = factory;
+}
+
+exports.checkComplianceImpact = safe('check-compliance-impact', async (payload, inv) => {
+  const target = payload.issueKey || inv.contextIssueKey;
+  if (!target) throw new Error('Give an issueKey (Jira issue key or requirement ID such as REQ-101).');
+  const projectKey = await resolveProjectKey({
+    projectKey: payload.projectKey,
+    contextProjectKey: inv.contextProjectKey,
+    targetKey: target,
+  });
+  return impactReport(projectKey, target);
+});
+
+exports.getTraceabilityGaps = safe('get-traceability-gaps', async (payload, inv) => {
+  const projectKey = await resolveProjectKey({ projectKey: payload.projectKey, contextProjectKey: inv.contextProjectKey });
+  return gapsReport(projectKey);
+});
+
+exports.verifyAuditTrail = safe('verify-audit-trail', async (payload, inv) => {
+  const projectKey = await resolveProjectKey({ projectKey: payload.projectKey, contextProjectKey: inv.contextProjectKey });
+  return auditTrailReport(projectKey);
+});
+
+exports.clearSuspectLink = safe('clear-suspect-link', async (payload, inv) => {
+  const { nodeId, verificationEvidence } = payload;
   if (!nodeId || !verificationEvidence) {
-    return {
-      ok: false,
-      error: 'Both nodeId and verificationEvidence are required to clear a SUSPECT link.',
-    };
+    throw new Error('Both nodeId and verificationEvidence are required to clear a SUSPECT link.');
   }
-
-  try {
-    const raw = await loadGraph(projectKey);
-    const updated = reverifyNode(
-      raw,
-      nodeId,
-      verificationEvidence,
-      context?.accountId ? `Rovo/MCP User ${context.accountId}` : 'Rovo/MCP Verified Engineer'
-    );
-    await saveGraph(projectKey, updated);
-    const evaluated = evaluateGraph(updated);
-
-    return {
-      ok: true,
-      clearedNodeId: nodeId,
-      verificationEvidence,
-      releaseGate: evaluated.releaseGate,
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      error: err.message,
-    };
+  if (!inv.accountId) {
+    throw new Error('Clearing a SUSPECT link must be done by a signed-in Atlassian user; no user identity was provided.');
   }
-};
+  const projectKey = await resolveProjectKey({
+    projectKey: payload.projectKey,
+    contextProjectKey: inv.contextProjectKey,
+    targetKey: nodeId,
+  });
+  const { evaluated, notifications } = await clearSuspect(
+    projectKey,
+    nodeId,
+    verificationEvidence,
+    { accountId: inv.accountId, via: 'Rovo / MCP' },
+    { notifyClient: notifyClientFactory() }
+  );
+  return {
+    projectKey,
+    clearedNodeId: nodeId,
+    verificationEvidence,
+    signedBy: inv.accountId,
+    releaseGate: {
+      decision: evaluated.releaseGate.decision,
+      summary: evaluated.releaseGate.summary,
+      suspectCount: evaluated.releaseGate.suspectCount,
+    },
+    jiraNotified: notifications.commented,
+  };
+});
+
+exports.setNotifyClientFactory = setNotifyClientFactory;
+exports._invocation = invocation;
