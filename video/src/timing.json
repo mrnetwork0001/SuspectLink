@@ -1,0 +1,2138 @@
+{
+ "fps": 30,
+ "totalFrames": 4915,
+ "bpm": 100,
+ "beats": [
+  1,
+  19,
+  37,
+  55,
+  73,
+  91,
+  109,
+  127,
+  145,
+  163,
+  181,
+  199,
+  217,
+  235,
+  253,
+  271,
+  289,
+  307,
+  325,
+  343,
+  361,
+  379,
+  397,
+  415,
+  433,
+  451,
+  469,
+  487,
+  505,
+  523,
+  541,
+  559,
+  577,
+  595,
+  613,
+  631,
+  649,
+  667,
+  685,
+  703,
+  721,
+  739,
+  757,
+  775,
+  793,
+  811,
+  829,
+  847,
+  865,
+  883,
+  901,
+  919,
+  937,
+  955,
+  973,
+  991,
+  1009,
+  1027,
+  1045,
+  1063,
+  1081,
+  1099,
+  1117,
+  1135,
+  1153,
+  1171,
+  1189,
+  1207,
+  1225,
+  1243,
+  1261,
+  1279,
+  1297,
+  1315,
+  1333,
+  1351,
+  1369,
+  1387,
+  1405,
+  1423,
+  1441,
+  1459,
+  1477,
+  1495,
+  1513,
+  1531,
+  1549,
+  1567,
+  1585,
+  1603,
+  1621,
+  1639,
+  1657,
+  1675,
+  1693,
+  1711,
+  1729,
+  1747,
+  1765,
+  1783,
+  1801,
+  1819,
+  1837,
+  1855,
+  1873,
+  1891,
+  1909,
+  1927,
+  1945,
+  1963,
+  1981,
+  1999,
+  2017,
+  2035,
+  2053,
+  2071,
+  2089,
+  2107,
+  2125,
+  2143,
+  2161,
+  2179,
+  2197,
+  2215,
+  2233,
+  2251,
+  2269,
+  2287,
+  2305,
+  2323,
+  2341,
+  2359,
+  2377,
+  2395,
+  2413,
+  2431,
+  2449,
+  2467,
+  2485,
+  2503,
+  2521,
+  2539,
+  2557,
+  2575,
+  2593,
+  2611,
+  2629,
+  2647,
+  2665,
+  2683,
+  2701,
+  2719,
+  2737,
+  2755,
+  2773,
+  2791,
+  2809,
+  2827,
+  2845,
+  2863,
+  2881,
+  2899,
+  2917,
+  2935,
+  2953,
+  2971,
+  2989,
+  3007,
+  3025,
+  3043,
+  3061,
+  3079,
+  3097,
+  3115,
+  3133,
+  3151,
+  3169,
+  3187,
+  3205,
+  3223,
+  3241,
+  3259,
+  3277,
+  3295,
+  3313,
+  3331,
+  3349,
+  3367,
+  3385,
+  3403,
+  3421,
+  3439,
+  3457,
+  3475,
+  3493,
+  3511,
+  3529,
+  3547,
+  3565,
+  3583,
+  3601,
+  3619,
+  3637,
+  3655,
+  3673,
+  3691,
+  3709,
+  3727,
+  3745,
+  3763,
+  3781,
+  3799,
+  3817,
+  3835,
+  3853,
+  3871,
+  3889,
+  3907,
+  3925,
+  3943,
+  3961,
+  3979,
+  3997,
+  4015,
+  4033,
+  4051,
+  4069,
+  4087,
+  4105,
+  4123,
+  4141,
+  4159,
+  4177,
+  4195,
+  4213,
+  4231,
+  4249,
+  4267,
+  4285,
+  4303,
+  4321,
+  4339,
+  4357,
+  4375,
+  4393,
+  4411,
+  4429,
+  4447,
+  4465,
+  4483,
+  4501,
+  4519,
+  4537,
+  4555,
+  4573,
+  4591,
+  4609,
+  4627,
+  4645,
+  4663,
+  4681,
+  4699,
+  4717,
+  4735,
+  4753,
+  4771,
+  4789,
+  4807,
+  4825,
+  4843,
+  4861,
+  4879,
+  4897,
+  4915
+ ],
+ "music": {
+  "file": "audio/music.mp3",
+  "source": "elevenlabs-music"
+ },
+ "scenes": [
+  {
+   "id": "open",
+   "from": 0,
+   "durationInFrames": 466,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "When a medical device or a braking system is audited, the first thing they ask for is the traceability matrix. Every requirement traced to the code that implements it, and to the test that proves it.",
+     "file": "audio/vo/open_0.mp3",
+     "startFrame": 8,
+     "durationFrames": 442,
+     "words": [
+      {
+       "word": "When",
+       "start": 8,
+       "end": 14
+      },
+      {
+       "word": "a",
+       "start": 15,
+       "end": 16
+      },
+      {
+       "word": "medical",
+       "start": 17,
+       "end": 27
+      },
+      {
+       "word": "device",
+       "start": 29,
+       "end": 42
+      },
+      {
+       "word": "or",
+       "start": 45,
+       "end": 49
+      },
+      {
+       "word": "a",
+       "start": 50,
+       "end": 51
+      },
+      {
+       "word": "braking",
+       "start": 53,
+       "end": 64
+      },
+      {
+       "word": "system",
+       "start": 65,
+       "end": 77
+      },
+      {
+       "word": "is",
+       "start": 80,
+       "end": 86
+      },
+      {
+       "word": "audited,",
+       "start": 89,
+       "end": 110
+      },
+      {
+       "word": "the",
+       "start": 124,
+       "end": 127
+      },
+      {
+       "word": "first",
+       "start": 131,
+       "end": 139
+      },
+      {
+       "word": "thing",
+       "start": 140,
+       "end": 145
+      },
+      {
+       "word": "they",
+       "start": 146,
+       "end": 150
+      },
+      {
+       "word": "ask",
+       "start": 152,
+       "end": 161
+      },
+      {
+       "word": "for",
+       "start": 163,
+       "end": 169
+      },
+      {
+       "word": "is",
+       "start": 178,
+       "end": 183
+      },
+      {
+       "word": "the",
+       "start": 184,
+       "end": 186
+      },
+      {
+       "word": "traceability",
+       "start": 188,
+       "end": 216
+      },
+      {
+       "word": "matrix.",
+       "start": 222,
+       "end": 247
+      },
+      {
+       "word": "Every",
+       "start": 258,
+       "end": 266
+      },
+      {
+       "word": "requirement",
+       "start": 268,
+       "end": 290
+      },
+      {
+       "word": "traced",
+       "start": 293,
+       "end": 307
+      },
+      {
+       "word": "to",
+       "start": 311,
+       "end": 315
+      },
+      {
+       "word": "the",
+       "start": 317,
+       "end": 319
+      },
+      {
+       "word": "code",
+       "start": 321,
+       "end": 334
+      },
+      {
+       "word": "that",
+       "start": 336,
+       "end": 343
+      },
+      {
+       "word": "implements",
+       "start": 345,
+       "end": 361
+      },
+      {
+       "word": "it,",
+       "start": 363,
+       "end": 372
+      },
+      {
+       "word": "and",
+       "start": 382,
+       "end": 387
+      },
+      {
+       "word": "to",
+       "start": 388,
+       "end": 390
+      },
+      {
+       "word": "the",
+       "start": 392,
+       "end": 394
+      },
+      {
+       "word": "test",
+       "start": 396,
+       "end": 410
+      },
+      {
+       "word": "that",
+       "start": 414,
+       "end": 420
+      },
+      {
+       "word": "proves",
+       "start": 422,
+       "end": 434
+      },
+      {
+       "word": "it.",
+       "start": 435,
+       "end": 450
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "problem",
+   "from": 466,
+   "durationInFrames": 862,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "That matrix is right on the day it is approved. Then someone edits one sentence in Confluence: 120 millilitres per hour becomes 150.",
+     "file": "audio/vo/problem_0.mp3",
+     "startFrame": 474,
+     "durationFrames": 375,
+     "words": [
+      {
+       "word": "That",
+       "start": 474,
+       "end": 481
+      },
+      {
+       "word": "matrix",
+       "start": 483,
+       "end": 497
+      },
+      {
+       "word": "is",
+       "start": 499,
+       "end": 503
+      },
+      {
+       "word": "right",
+       "start": 506,
+       "end": 513
+      },
+      {
+       "word": "on",
+       "start": 515,
+       "end": 519
+      },
+      {
+       "word": "the",
+       "start": 520,
+       "end": 522
+      },
+      {
+       "word": "day",
+       "start": 524,
+       "end": 531
+      },
+      {
+       "word": "it",
+       "start": 535,
+       "end": 539
+      },
+      {
+       "word": "is",
+       "start": 541,
+       "end": 543
+      },
+      {
+       "word": "approved.",
+       "start": 545,
+       "end": 565
+      },
+      {
+       "word": "Then",
+       "start": 583,
+       "end": 589
+      },
+      {
+       "word": "someone",
+       "start": 591,
+       "end": 602
+      },
+      {
+       "word": "edits",
+       "start": 605,
+       "end": 615
+      },
+      {
+       "word": "one",
+       "start": 618,
+       "end": 624
+      },
+      {
+       "word": "sentence",
+       "start": 626,
+       "end": 641
+      },
+      {
+       "word": "in",
+       "start": 643,
+       "end": 646
+      },
+      {
+       "word": "Confluence:",
+       "start": 649,
+       "end": 675
+      },
+      {
+       "word": "one",
+       "start": 693,
+       "end": 698
+      },
+      {
+       "word": "hundred",
+       "start": 700,
+       "end": 708
+      },
+      {
+       "word": "and",
+       "start": 709,
+       "end": 712
+      },
+      {
+       "word": "twenty",
+       "start": 713,
+       "end": 722
+      },
+      {
+       "word": "millilitres",
+       "start": 724,
+       "end": 744
+      },
+      {
+       "word": "per",
+       "start": 747,
+       "end": 752
+      },
+      {
+       "word": "hour",
+       "start": 754,
+       "end": 765
+      },
+      {
+       "word": "becomes",
+       "start": 778,
+       "end": 797
+      },
+      {
+       "word": "one",
+       "start": 801,
+       "end": 807
+      },
+      {
+       "word": "hundred",
+       "start": 808,
+       "end": 816
+      },
+      {
+       "word": "and",
+       "start": 818,
+       "end": 820
+      },
+      {
+       "word": "fifty.",
+       "start": 823,
+       "end": 849
+      }
+     ]
+    },
+    {
+     "voice": "narrator",
+     "text": "Jira still says Done. The test still says Passed. Nothing turns red. The evidence now proves a requirement that no longer exists. And the edit that caused it took ten seconds.",
+     "file": "audio/vo/problem_1.mp3",
+     "startFrame": 857,
+     "durationFrames": 453,
+     "words": [
+      {
+       "word": "Jira",
+       "start": 857,
+       "end": 866
+      },
+      {
+       "word": "still",
+       "start": 867,
+       "end": 875
+      },
+      {
+       "word": "says",
+       "start": 877,
+       "end": 888
+      },
+      {
+       "word": "Done.",
+       "start": 896,
+       "end": 910
+      },
+      {
+       "word": "The",
+       "start": 917,
+       "end": 921
+      },
+      {
+       "word": "test",
+       "start": 923,
+       "end": 932
+      },
+      {
+       "word": "still",
+       "start": 933,
+       "end": 940
+      },
+      {
+       "word": "says",
+       "start": 942,
+       "end": 954
+      },
+      {
+       "word": "Passed.",
+       "start": 962,
+       "end": 984
+      },
+      {
+       "word": "Nothing",
+       "start": 997,
+       "end": 1007
+      },
+      {
+       "word": "turns",
+       "start": 1008,
+       "end": 1015
+      },
+      {
+       "word": "red.",
+       "start": 1019,
+       "end": 1030
+      },
+      {
+       "word": "The",
+       "start": 1048,
+       "end": 1052
+      },
+      {
+       "word": "evidence",
+       "start": 1054,
+       "end": 1066
+      },
+      {
+       "word": "now",
+       "start": 1067,
+       "end": 1071
+      },
+      {
+       "word": "proves",
+       "start": 1073,
+       "end": 1087
+      },
+      {
+       "word": "a",
+       "start": 1092,
+       "end": 1095
+      },
+      {
+       "word": "requirement",
+       "start": 1098,
+       "end": 1121
+      },
+      {
+       "word": "that",
+       "start": 1128,
+       "end": 1134
+      },
+      {
+       "word": "no",
+       "start": 1136,
+       "end": 1140
+      },
+      {
+       "word": "longer",
+       "start": 1143,
+       "end": 1152
+      },
+      {
+       "word": "exists.",
+       "start": 1155,
+       "end": 1182
+      },
+      {
+       "word": "And",
+       "start": 1200,
+       "end": 1204
+      },
+      {
+       "word": "the",
+       "start": 1205,
+       "end": 1207
+      },
+      {
+       "word": "edit",
+       "start": 1210,
+       "end": 1221
+      },
+      {
+       "word": "that",
+       "start": 1223,
+       "end": 1229
+      },
+      {
+       "word": "caused",
+       "start": 1231,
+       "end": 1243
+      },
+      {
+       "word": "it",
+       "start": 1245,
+       "end": 1250
+      },
+      {
+       "word": "took",
+       "start": 1256,
+       "end": 1265
+      },
+      {
+       "word": "ten",
+       "start": 1270,
+       "end": 1279
+      },
+      {
+       "word": "seconds.",
+       "start": 1282,
+       "end": 1310
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "from": 1328,
+   "durationInFrames": 411,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "What if Jira already knew which work was verified against the old sentence? So we built SuspectLink. When the spec changes, Done stops counting.",
+     "file": "audio/vo/turn_0.mp3",
+     "startFrame": 1336,
+     "durationFrames": 374,
+     "words": [
+      {
+       "word": "What",
+       "start": 1336,
+       "end": 1343
+      },
+      {
+       "word": "if",
+       "start": 1344,
+       "end": 1346
+      },
+      {
+       "word": "Jira",
+       "start": 1349,
+       "end": 1361
+      },
+      {
+       "word": "already",
+       "start": 1365,
+       "end": 1379
+      },
+      {
+       "word": "knew",
+       "start": 1380,
+       "end": 1388
+      },
+      {
+       "word": "which",
+       "start": 1393,
+       "end": 1400
+      },
+      {
+       "word": "work",
+       "start": 1402,
+       "end": 1410
+      },
+      {
+       "word": "was",
+       "start": 1411,
+       "end": 1415
+      },
+      {
+       "word": "verified",
+       "start": 1419,
+       "end": 1442
+      },
+      {
+       "word": "against",
+       "start": 1444,
+       "end": 1458
+      },
+      {
+       "word": "the",
+       "start": 1460,
+       "end": 1463
+      },
+      {
+       "word": "old",
+       "start": 1466,
+       "end": 1471
+      },
+      {
+       "word": "sentence?",
+       "start": 1473,
+       "end": 1502
+      },
+      {
+       "word": "So",
+       "start": 1512,
+       "end": 1518
+      },
+      {
+       "word": "we",
+       "start": 1519,
+       "end": 1522
+      },
+      {
+       "word": "built",
+       "start": 1525,
+       "end": 1537
+      },
+      {
+       "word": "SuspectLink.",
+       "start": 1542,
+       "end": 1579
+      },
+      {
+       "word": "When",
+       "start": 1589,
+       "end": 1594
+      },
+      {
+       "word": "the",
+       "start": 1595,
+       "end": 1598
+      },
+      {
+       "word": "spec",
+       "start": 1599,
+       "end": 1609
+      },
+      {
+       "word": "changes,",
+       "start": 1611,
+       "end": 1638
+      },
+      {
+       "word": "Done",
+       "start": 1648,
+       "end": 1660
+      },
+      {
+       "word": "stops",
+       "start": 1661,
+       "end": 1676
+      },
+      {
+       "word": "counting.",
+       "start": 1683,
+       "end": 1709
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "how",
+   "from": 1739,
+   "durationInFrames": 794,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "SuspectLink fingerprints every requirement in your Confluence spec with SHA-256. Stories and tests are traced with a simple label, and each one records the exact text it was verified against.",
+     "file": "audio/vo/how_0.mp3",
+     "startFrame": 1747,
+     "durationFrames": 464,
+     "words": [
+      {
+       "word": "SuspectLink",
+       "start": 1747,
+       "end": 1770
+      },
+      {
+       "word": "fingerprints",
+       "start": 1772,
+       "end": 1793
+      },
+      {
+       "word": "every",
+       "start": 1796,
+       "end": 1804
+      },
+      {
+       "word": "requirement",
+       "start": 1806,
+       "end": 1825
+      },
+      {
+       "word": "in",
+       "start": 1828,
+       "end": 1831
+      },
+      {
+       "word": "your",
+       "start": 1832,
+       "end": 1836
+      },
+      {
+       "word": "Confluence",
+       "start": 1838,
+       "end": 1853
+      },
+      {
+       "word": "spec",
+       "start": 1854,
+       "end": 1865
+      },
+      {
+       "word": "with",
+       "start": 1873,
+       "end": 1880
+      },
+      {
+       "word": "S",
+       "start": 1884,
+       "end": 1890
+      },
+      {
+       "word": "H",
+       "start": 1894,
+       "end": 1901
+      },
+      {
+       "word": "A",
+       "start": 1904,
+       "end": 1910
+      },
+      {
+       "word": "two",
+       "start": 1923,
+       "end": 1934
+      },
+      {
+       "word": "fifty",
+       "start": 1939,
+       "end": 1949
+      },
+      {
+       "word": "six.",
+       "start": 1951,
+       "end": 1966
+      },
+      {
+       "word": "Stories",
+       "start": 1978,
+       "end": 1990
+      },
+      {
+       "word": "and",
+       "start": 1992,
+       "end": 1994
+      },
+      {
+       "word": "tests",
+       "start": 1996,
+       "end": 2009
+      },
+      {
+       "word": "are",
+       "start": 2011,
+       "end": 2016
+      },
+      {
+       "word": "traced",
+       "start": 2017,
+       "end": 2028
+      },
+      {
+       "word": "with",
+       "start": 2029,
+       "end": 2034
+      },
+      {
+       "word": "a",
+       "start": 2035,
+       "end": 2036
+      },
+      {
+       "word": "simple",
+       "start": 2038,
+       "end": 2049
+      },
+      {
+       "word": "label,",
+       "start": 2050,
+       "end": 2064
+      },
+      {
+       "word": "and",
+       "start": 2074,
+       "end": 2078
+      },
+      {
+       "word": "each",
+       "start": 2080,
+       "end": 2087
+      },
+      {
+       "word": "one",
+       "start": 2089,
+       "end": 2096
+      },
+      {
+       "word": "records",
+       "start": 2099,
+       "end": 2115
+      },
+      {
+       "word": "the",
+       "start": 2119,
+       "end": 2123
+      },
+      {
+       "word": "exact",
+       "start": 2125,
+       "end": 2135
+      },
+      {
+       "word": "text",
+       "start": 2136,
+       "end": 2148
+      },
+      {
+       "word": "it",
+       "start": 2151,
+       "end": 2155
+      },
+      {
+       "word": "was",
+       "start": 2156,
+       "end": 2160
+      },
+      {
+       "word": "verified",
+       "start": 2163,
+       "end": 2181
+      },
+      {
+       "word": "against.",
+       "start": 2183,
+       "end": 2211
+      }
+     ]
+    },
+    {
+     "voice": "narrator",
+     "text": "The moment a requirement changes, only the work verified against the old text turns SUSPECT. Unrelated branches stay green.",
+     "file": "audio/vo/how_1.mp3",
+     "startFrame": 2219,
+     "durationFrames": 303,
+     "words": [
+      {
+       "word": "The",
+       "start": 2219,
+       "end": 2224
+      },
+      {
+       "word": "moment",
+       "start": 2226,
+       "end": 2240
+      },
+      {
+       "word": "a",
+       "start": 2243,
+       "end": 2244
+      },
+      {
+       "word": "requirement",
+       "start": 2248,
+       "end": 2264
+      },
+      {
+       "word": "changes,",
+       "start": 2265,
+       "end": 2286
+      },
+      {
+       "word": "only",
+       "start": 2296,
+       "end": 2303
+      },
+      {
+       "word": "the",
+       "start": 2304,
+       "end": 2306
+      },
+      {
+       "word": "work",
+       "start": 2309,
+       "end": 2316
+      },
+      {
+       "word": "verified",
+       "start": 2319,
+       "end": 2339
+      },
+      {
+       "word": "against",
+       "start": 2343,
+       "end": 2354
+      },
+      {
+       "word": "the",
+       "start": 2356,
+       "end": 2358
+      },
+      {
+       "word": "old",
+       "start": 2362,
+       "end": 2369
+      },
+      {
+       "word": "text",
+       "start": 2370,
+       "end": 2385
+      },
+      {
+       "word": "turns",
+       "start": 2396,
+       "end": 2407
+      },
+      {
+       "word": "SUSPECT.",
+       "start": 2409,
+       "end": 2432
+      },
+      {
+       "word": "Unrelated",
+       "start": 2445,
+       "end": 2467
+      },
+      {
+       "word": "branches",
+       "start": 2470,
+       "end": 2486
+      },
+      {
+       "word": "stay",
+       "start": 2492,
+       "end": 2500
+      },
+      {
+       "word": "green.",
+       "start": 2502,
+       "end": 2521
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "war",
+   "from": 2533,
+   "durationInFrames": 509,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Open the war room. The release gate is refused. REQ-101 drifted, and the two items verified against the old text are marked SUSPECT, with the before and after text side by side.",
+     "file": "audio/vo/war_0.mp3",
+     "startFrame": 2541,
+     "durationFrames": 490,
+     "words": [
+      {
+       "word": "Open",
+       "start": 2541,
+       "end": 2551
+      },
+      {
+       "word": "the",
+       "start": 2553,
+       "end": 2555
+      },
+      {
+       "word": "war",
+       "start": 2557,
+       "end": 2562
+      },
+      {
+       "word": "room.",
+       "start": 2564,
+       "end": 2578
+      },
+      {
+       "word": "The",
+       "start": 2583,
+       "end": 2586
+      },
+      {
+       "word": "release",
+       "start": 2588,
+       "end": 2598
+      },
+      {
+       "word": "gate",
+       "start": 2601,
+       "end": 2615
+      },
+      {
+       "word": "is",
+       "start": 2616,
+       "end": 2622
+      },
+      {
+       "word": "refused.",
+       "start": 2624,
+       "end": 2650
+      },
+      {
+       "word": "R",
+       "start": 2668,
+       "end": 2673
+      },
+      {
+       "word": "E",
+       "start": 2676,
+       "end": 2680
+      },
+      {
+       "word": "Q",
+       "start": 2683,
+       "end": 2686
+      },
+      {
+       "word": "one",
+       "start": 2694,
+       "end": 2705
+      },
+      {
+       "word": "oh",
+       "start": 2707,
+       "end": 2713
+      },
+      {
+       "word": "one",
+       "start": 2716,
+       "end": 2727
+      },
+      {
+       "word": "drifted,",
+       "start": 2731,
+       "end": 2755
+      },
+      {
+       "word": "and",
+       "start": 2768,
+       "end": 2772
+      },
+      {
+       "word": "the",
+       "start": 2773,
+       "end": 2775
+      },
+      {
+       "word": "two",
+       "start": 2777,
+       "end": 2783
+      },
+      {
+       "word": "items",
+       "start": 2787,
+       "end": 2802
+      },
+      {
+       "word": "verified",
+       "start": 2807,
+       "end": 2827
+      },
+      {
+       "word": "against",
+       "start": 2829,
+       "end": 2841
+      },
+      {
+       "word": "the",
+       "start": 2842,
+       "end": 2844
+      },
+      {
+       "word": "old",
+       "start": 2846,
+       "end": 2853
+      },
+      {
+       "word": "text",
+       "start": 2854,
+       "end": 2869
+      },
+      {
+       "word": "are",
+       "start": 2873,
+       "end": 2878
+      },
+      {
+       "word": "marked",
+       "start": 2879,
+       "end": 2888
+      },
+      {
+       "word": "suspect,",
+       "start": 2889,
+       "end": 2913
+      },
+      {
+       "word": "with",
+       "start": 2924,
+       "end": 2929
+      },
+      {
+       "word": "the",
+       "start": 2930,
+       "end": 2933
+      },
+      {
+       "word": "before",
+       "start": 2934,
+       "end": 2949
+      },
+      {
+       "word": "and",
+       "start": 2951,
+       "end": 2955
+      },
+      {
+       "word": "after",
+       "start": 2958,
+       "end": 2970
+      },
+      {
+       "word": "text",
+       "start": 2972,
+       "end": 2986
+      },
+      {
+       "word": "side",
+       "start": 2991,
+       "end": 3002
+      },
+      {
+       "word": "by",
+       "start": 3003,
+       "end": 3007
+      },
+      {
+       "word": "side.",
+       "start": 3010,
+       "end": 3030
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "issue",
+   "from": 3042,
+   "durationInFrames": 467,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Inside Jira, Drift Guard blocks the issue. An engineer re-runs the test, and signs the re-verification with evidence anyone can look up. When everything downstream is re-verified, the new text becomes the baseline.",
+     "file": "audio/vo/issue_0.mp3",
+     "startFrame": 3050,
+     "durationFrames": 448,
+     "words": [
+      {
+       "word": "Inside",
+       "start": 3050,
+       "end": 3061
+      },
+      {
+       "word": "Jira,",
+       "start": 3063,
+       "end": 3080
+      },
+      {
+       "word": "Drift",
+       "start": 3086,
+       "end": 3095
+      },
+      {
+       "word": "Guard",
+       "start": 3096,
+       "end": 3102
+      },
+      {
+       "word": "blocks",
+       "start": 3104,
+       "end": 3113
+      },
+      {
+       "word": "the",
+       "start": 3114,
+       "end": 3117
+      },
+      {
+       "word": "issue.",
+       "start": 3119,
+       "end": 3134
+      },
+      {
+       "word": "An",
+       "start": 3146,
+       "end": 3150
+      },
+      {
+       "word": "engineer",
+       "start": 3152,
+       "end": 3166
+      },
+      {
+       "word": "re-runs",
+       "start": 3172,
+       "end": 3186
+      },
+      {
+       "word": "the",
+       "start": 3188,
+       "end": 3190
+      },
+      {
+       "word": "test,",
+       "start": 3192,
+       "end": 3205
+      },
+      {
+       "word": "and",
+       "start": 3207,
+       "end": 3211
+      },
+      {
+       "word": "signs",
+       "start": 3213,
+       "end": 3221
+      },
+      {
+       "word": "the",
+       "start": 3222,
+       "end": 3225
+      },
+      {
+       "word": "re-verification",
+       "start": 3226,
+       "end": 3256
+      },
+      {
+       "word": "with",
+       "start": 3258,
+       "end": 3264
+      },
+      {
+       "word": "evidence",
+       "start": 3266,
+       "end": 3282
+      },
+      {
+       "word": "anyone",
+       "start": 3284,
+       "end": 3297
+      },
+      {
+       "word": "can",
+       "start": 3298,
+       "end": 3303
+      },
+      {
+       "word": "look",
+       "start": 3306,
+       "end": 3313
+      },
+      {
+       "word": "up.",
+       "start": 3315,
+       "end": 3326
+      },
+      {
+       "word": "When",
+       "start": 3336,
+       "end": 3342
+      },
+      {
+       "word": "everything",
+       "start": 3343,
+       "end": 3356
+      },
+      {
+       "word": "downstream",
+       "start": 3358,
+       "end": 3378
+      },
+      {
+       "word": "is",
+       "start": 3381,
+       "end": 3386
+      },
+      {
+       "word": "re-verified,",
+       "start": 3388,
+       "end": 3417
+      },
+      {
+       "word": "the",
+       "start": 3427,
+       "end": 3430
+      },
+      {
+       "word": "new",
+       "start": 3432,
+       "end": 3437
+      },
+      {
+       "word": "text",
+       "start": 3439,
+       "end": 3448
+      },
+      {
+       "word": "becomes",
+       "start": 3450,
+       "end": 3463
+      },
+      {
+       "word": "the",
+       "start": 3465,
+       "end": 3468
+      },
+      {
+       "word": "baseline.",
+       "start": 3470,
+       "end": 3497
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "agents",
+   "from": 3509,
+   "durationInFrames": 557,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "The same verdict reaches Rovo. Is MED safe to release? Release refused, with the clauses, the hashes and the owners.",
+     "file": "audio/vo/agents_0.mp3",
+     "startFrame": 3517,
+     "durationFrames": 271,
+     "words": [
+      {
+       "word": "The",
+       "start": 3517,
+       "end": 3522
+      },
+      {
+       "word": "same",
+       "start": 3525,
+       "end": 3533
+      },
+      {
+       "word": "verdict",
+       "start": 3534,
+       "end": 3546
+      },
+      {
+       "word": "reaches",
+       "start": 3547,
+       "end": 3557
+      },
+      {
+       "word": "Rovo.",
+       "start": 3559,
+       "end": 3574
+      },
+      {
+       "word": "Is",
+       "start": 3579,
+       "end": 3585
+      },
+      {
+       "word": "M",
+       "start": 3588,
+       "end": 3592
+      },
+      {
+       "word": "E",
+       "start": 3595,
+       "end": 3596
+      },
+      {
+       "word": "D",
+       "start": 3599,
+       "end": 3601
+      },
+      {
+       "word": "safe",
+       "start": 3606,
+       "end": 3617
+      },
+      {
+       "word": "to",
+       "start": 3618,
+       "end": 3621
+      },
+      {
+       "word": "release?",
+       "start": 3624,
+       "end": 3641
+      },
+      {
+       "word": "Release",
+       "start": 3655,
+       "end": 3666
+      },
+      {
+       "word": "refused,",
+       "start": 3667,
+       "end": 3688
+      },
+      {
+       "word": "with",
+       "start": 3690,
+       "end": 3695
+      },
+      {
+       "word": "the",
+       "start": 3696,
+       "end": 3698
+      },
+      {
+       "word": "clauses,",
+       "start": 3700,
+       "end": 3720
+      },
+      {
+       "word": "the",
+       "start": 3727,
+       "end": 3731
+      },
+      {
+       "word": "hashes",
+       "start": 3734,
+       "end": 3749
+      },
+      {
+       "word": "and",
+       "start": 3753,
+       "end": 3757
+      },
+      {
+       "word": "the",
+       "start": 3759,
+       "end": 3762
+      },
+      {
+       "word": "owners.",
+       "start": 3764,
+       "end": 3787
+      }
+     ]
+    },
+    {
+     "voice": "narrator",
+     "text": "And through the M C P server, your coding agent is told to stop, before it changes code that depends on stale evidence.",
+     "file": "audio/vo/agents_1.mp3",
+     "startFrame": 3795,
+     "durationFrames": 260,
+     "words": [
+      {
+       "word": "And",
+       "start": 3795,
+       "end": 3800
+      },
+      {
+       "word": "through",
+       "start": 3801,
+       "end": 3810
+      },
+      {
+       "word": "the",
+       "start": 3810,
+       "end": 3813
+      },
+      {
+       "word": "M",
+       "start": 3816,
+       "end": 3820
+      },
+      {
+       "word": "C",
+       "start": 3822,
+       "end": 3823
+      },
+      {
+       "word": "P",
+       "start": 3827,
+       "end": 3829
+      },
+      {
+       "word": "server,",
+       "start": 3834,
+       "end": 3850
+      },
+      {
+       "word": "your",
+       "start": 3860,
+       "end": 3864
+      },
+      {
+       "word": "coding",
+       "start": 3866,
+       "end": 3877
+      },
+      {
+       "word": "agent",
+       "start": 3879,
+       "end": 3891
+      },
+      {
+       "word": "is",
+       "start": 3894,
+       "end": 3898
+      },
+      {
+       "word": "told",
+       "start": 3900,
+       "end": 3910
+      },
+      {
+       "word": "to",
+       "start": 3912,
+       "end": 3915
+      },
+      {
+       "word": "stop,",
+       "start": 3917,
+       "end": 3932
+      },
+      {
+       "word": "before",
+       "start": 3939,
+       "end": 3949
+      },
+      {
+       "word": "it",
+       "start": 3950,
+       "end": 3952
+      },
+      {
+       "word": "changes",
+       "start": 3953,
+       "end": 3966
+      },
+      {
+       "word": "code",
+       "start": 3968,
+       "end": 3980
+      },
+      {
+       "word": "that",
+       "start": 3982,
+       "end": 3988
+      },
+      {
+       "word": "depends",
+       "start": 3990,
+       "end": 4005
+      },
+      {
+       "word": "on",
+       "start": 4008,
+       "end": 4012
+      },
+      {
+       "word": "stale",
+       "start": 4014,
+       "end": 4023
+      },
+      {
+       "word": "evidence.",
+       "start": 4025,
+       "end": 4054
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "audit",
+   "from": 4066,
+   "durationInFrames": 408,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Every step lands in a hash-chained audit ledger, and a dossier published to Confluence quotes the ledger's head hash. Change one word in the past, and the chain breaks.",
+     "file": "audio/vo/audit_0.mp3",
+     "startFrame": 4074,
+     "durationFrames": 381,
+     "words": [
+      {
+       "word": "Every",
+       "start": 4074,
+       "end": 4084
+      },
+      {
+       "word": "step",
+       "start": 4086,
+       "end": 4096
+      },
+      {
+       "word": "lands",
+       "start": 4102,
+       "end": 4113
+      },
+      {
+       "word": "in",
+       "start": 4115,
+       "end": 4118
+      },
+      {
+       "word": "a",
+       "start": 4120,
+       "end": 4121
+      },
+      {
+       "word": "hash-chained",
+       "start": 4124,
+       "end": 4149
+      },
+      {
+       "word": "audit",
+       "start": 4152,
+       "end": 4165
+      },
+      {
+       "word": "ledger,",
+       "start": 4168,
+       "end": 4184
+      },
+      {
+       "word": "and",
+       "start": 4194,
+       "end": 4198
+      },
+      {
+       "word": "a",
+       "start": 4199,
+       "end": 4200
+      },
+      {
+       "word": "dossier",
+       "start": 4202,
+       "end": 4213
+      },
+      {
+       "word": "published",
+       "start": 4215,
+       "end": 4232
+      },
+      {
+       "word": "to",
+       "start": 4236,
+       "end": 4239
+      },
+      {
+       "word": "Confluence",
+       "start": 4242,
+       "end": 4262
+      },
+      {
+       "word": "quotes",
+       "start": 4264,
+       "end": 4275
+      },
+      {
+       "word": "the",
+       "start": 4277,
+       "end": 4280
+      },
+      {
+       "word": "ledger's",
+       "start": 4282,
+       "end": 4294
+      },
+      {
+       "word": "head",
+       "start": 4297,
+       "end": 4303
+      },
+      {
+       "word": "hash.",
+       "start": 4305,
+       "end": 4322
+      },
+      {
+       "word": "Change",
+       "start": 4334,
+       "end": 4345
+      },
+      {
+       "word": "one",
+       "start": 4347,
+       "end": 4353
+      },
+      {
+       "word": "word",
+       "start": 4355,
+       "end": 4365
+      },
+      {
+       "word": "in",
+       "start": 4368,
+       "end": 4371
+      },
+      {
+       "word": "the",
+       "start": 4373,
+       "end": 4375
+      },
+      {
+       "word": "past,",
+       "start": 4377,
+       "end": 4396
+      },
+      {
+       "word": "and",
+       "start": 4402,
+       "end": 4406
+      },
+      {
+       "word": "the",
+       "start": 4408,
+       "end": 4410
+      },
+      {
+       "word": "chain",
+       "start": 4412,
+       "end": 4422
+      },
+      {
+       "word": "breaks.",
+       "start": 4427,
+       "end": 4454
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "from": 4474,
+   "durationInFrames": 441,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "SuspectLink. Built on Atlassian Forge, for Jira, Confluence, Rovo, and your coding agent. Stop treating Done as permanent.",
+     "file": "audio/vo/close_0.mp3",
+     "startFrame": 4482,
+     "durationFrames": 343,
+     "words": [
+      {
+       "word": "SuspectLink.",
+       "start": 4482,
+       "end": 4514
+      },
+      {
+       "word": "Built",
+       "start": 4527,
+       "end": 4535
+      },
+      {
+       "word": "on",
+       "start": 4537,
+       "end": 4539
+      },
+      {
+       "word": "Atlassian",
+       "start": 4541,
+       "end": 4558
+      },
+      {
+       "word": "Forge,",
+       "start": 4561,
+       "end": 4579
+      },
+      {
+       "word": "for",
+       "start": 4583,
+       "end": 4588
+      },
+      {
+       "word": "Jira,",
+       "start": 4591,
+       "end": 4608
+      },
+      {
+       "word": "Confluence,",
+       "start": 4619,
+       "end": 4647
+      },
+      {
+       "word": "Rovo,",
+       "start": 4658,
+       "end": 4678
+      },
+      {
+       "word": "and",
+       "start": 4684,
+       "end": 4690
+      },
+      {
+       "word": "your",
+       "start": 4691,
+       "end": 4695
+      },
+      {
+       "word": "coding",
+       "start": 4697,
+       "end": 4708
+      },
+      {
+       "word": "agent.",
+       "start": 4710,
+       "end": 4729
+      },
+      {
+       "word": "Stop",
+       "start": 4741,
+       "end": 4751
+      },
+      {
+       "word": "treating",
+       "start": 4753,
+       "end": 4767
+      },
+      {
+       "word": "Done",
+       "start": 4773,
+       "end": 4786
+      },
+      {
+       "word": "as",
+       "start": 4787,
+       "end": 4793
+      },
+      {
+       "word": "permanent.",
+       "start": 4796,
+       "end": 4825
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

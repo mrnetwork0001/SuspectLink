@@ -1,0 +1,217 @@
+{
+  "title": "SuspectLink: when the spec changes, Done stops counting",
+  "model": "eleven_multilingual_v2",
+  "voices": {
+    "narrator": {
+      "name": "Michael Onoja",
+      "id": "lessJP1z7bvQVbfEDaZ9",
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.8,
+        "style": 0.22,
+        "use_speaker_boost": true
+      }
+    }
+  },
+  "overrides": {
+    "open_0": {
+      "stability": 0.55,
+      "style": 0.3,
+      "speed": 0.97
+    },
+    "turn_0": {
+      "stability": 0.55,
+      "style": 0.32,
+      "speed": 0.93
+    },
+    "close_0": {
+      "stability": 0.6,
+      "style": 0.26,
+      "speed": 0.94
+    }
+  },
+  "timing": {
+    "max": 4800,
+    "tail": 12,
+    "endHold": {
+      "close": 90,
+      "turn": 30,
+      "open": 16,
+      "problem": 18,
+      "audit": 20
+    },
+    "trimOrder": [
+      "how",
+      "agents",
+      "war",
+      "audit",
+      "problem",
+      "open",
+      "issue"
+    ]
+  },
+  "music": "Modern minimal electronic score for a two and a half minute product film about compliance traceability for regulated software, about 100 BPM, precise, confident and a little tense, no vocals. 0-10s: sparse and cool, a soft sub pulse, a muted ticking percussion like a clock, a single sustained synth note, slightly unresolved. 10-26s: a low uneasy pulse under the problem, a few glassy plucks. 26-31s: a short airy riser into a clean warm hit at the reveal. 31-60s: a confident pulsing arpeggio enters with a warm analog bass, crisp light percussion, forward momentum, intelligent. 60-110s: steady groove building in layers, focused and bright, a sense of things clicking into place. 110-135s: the arrangement opens wider, calmer confidence. Final 10 seconds: resolves on a warm major chord with one soft final hit and a short airy tail. No vocals, no lyrics.",
+  "sfx": {
+    "tick": [
+      "Single crisp clock tick, close, dry, short",
+      0.5
+    ],
+    "whoosh": [
+      "Soft fast airy whoosh, smooth cinematic transition, no music",
+      1.0
+    ],
+    "swoosh_up": [
+      "Quick rising digital swoosh, bright and clean, UI transition, no music",
+      0.9
+    ],
+    "click": [
+      "Soft modern UI click, single, clean, short",
+      0.5
+    ],
+    "pop": [
+      "Soft UI pop, single, clean, short",
+      0.5
+    ],
+    "stamp": [
+      "Firm heavy rubber stamp hit on paper, single, close, dry",
+      0.6
+    ],
+    "denied": [
+      "Low firm digital access denied buzz, single, clean, short",
+      0.8
+    ],
+    "riser": [
+      "Tension riser, rising airy synth swell building to a peak, cinematic, no drums",
+      3
+    ],
+    "impact": [
+      "Deep clean cinematic impact with a warm sub tail, modern, single hit",
+      2
+    ],
+    "chime": [
+      "Bright clean confirmation chime, two soft ascending notes, modern, short tail",
+      1.5
+    ],
+    "lock": [
+      "Mechanical lock clicking shut, single, clean, close",
+      0.7
+    ],
+    "scan": [
+      "Short soft digital scanning sweep, electronic, clean",
+      1.2
+    ],
+    "typing": [
+      "Fast soft keyboard typing on a laptop, close, dry, no music",
+      2
+    ]
+  },
+  "scenes": [
+    {
+      "id": "open",
+      "seconds": 11,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "When a medical device or a braking system is audited, the first thing they ask for is the traceability matrix. Every requirement traced to the code that implements it, and to the test that proves it."
+        }
+      ]
+    },
+    {
+      "id": "problem",
+      "seconds": 20,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "That matrix is right on the day it is approved. Then someone edits one sentence in Confluence: 120 millilitres per hour becomes 150.",
+          "say": "That matrix is right on the day it is approved. Then someone edits one sentence in Confluence: one hundred and twenty millilitres per hour becomes one hundred and fifty."
+        },
+        {
+          "voice": "narrator",
+          "text": "Jira still says Done. The test still says Passed. Nothing turns red. The evidence now proves a requirement that no longer exists. And the edit that caused it took ten seconds."
+        }
+      ]
+    },
+    {
+      "id": "turn",
+      "seconds": 11,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "What if Jira already knew which work was verified against the old sentence? So we built SuspectLink. When the spec changes, Done stops counting."
+        }
+      ]
+    },
+    {
+      "id": "how",
+      "seconds": 17,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "SuspectLink fingerprints every requirement in your Confluence spec with SHA-256. Stories and tests are traced with a simple label, and each one records the exact text it was verified against.",
+          "say": "SuspectLink fingerprints every requirement in your Confluence spec with S H A two fifty six. Stories and tests are traced with a simple label, and each one records the exact text it was verified against."
+        },
+        {
+          "voice": "narrator",
+          "text": "The moment a requirement changes, only the work verified against the old text turns SUSPECT. Unrelated branches stay green."
+        }
+      ]
+    },
+    {
+      "id": "war",
+      "seconds": 14,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "Open the war room. The release gate is refused. REQ-101 drifted, and the two items verified against the old text are marked SUSPECT, with the before and after text side by side.",
+          "say": "Open the war room. The release gate is refused. R E Q one oh one drifted, and the two items verified against the old text are marked suspect, with the before and after text side by side."
+        }
+      ]
+    },
+    {
+      "id": "issue",
+      "seconds": 15,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "Inside Jira, Drift Guard blocks the issue. An engineer re-runs the test, and signs the re-verification with evidence anyone can look up. When everything downstream is re-verified, the new text becomes the baseline."
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "seconds": 15,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "The same verdict reaches Rovo. Is MED safe to release? Release refused, with the clauses, the hashes and the owners.",
+          "say": "The same verdict reaches Rovo. Is M E D safe to release? Release refused, with the clauses, the hashes and the owners."
+        },
+        {
+          "voice": "narrator",
+          "text": "And through the M C P server, your coding agent is told to stop, before it changes code that depends on stale evidence.",
+          "say": "And through the M C P server, your coding agent is told to stop, before it changes code that depends on stale evidence."
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "seconds": 13,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "Every step lands in a hash-chained audit ledger, and a dossier published to Confluence quotes the ledger's head hash. Change one word in the past, and the chain breaks."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "seconds": 9,
+      "lines": [
+        {
+          "voice": "narrator",
+          "text": "SuspectLink. Built on Atlassian Forge, for Jira, Confluence, Rovo, and your coding agent. Stop treating Done as permanent."
+        }
+      ]
+    }
+  ]
+}
