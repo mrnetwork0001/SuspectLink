@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *" # daily live checks
+
+jobs:
+  build:
+    name: Build, validate and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm --prefix static/war-room ci
+      - run: npm run verify
+      - run: node scripts/evidence/stats.mjs > /dev/null
+
+  live-checks:
+    name: Live checks (keyless)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node scripts/evidence/verify.mjs

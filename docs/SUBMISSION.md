@@ -61,7 +61,7 @@ person or an AI agent decides to ship.
   **Confluence v2 API**. Calls run `asUser` when a person acts and `asApp` only for events and the schedule.
 - **React Custom UI**: one bundle for three surfaces, SVG connectors measured from the rendered layout, following the
   host's light or dark theme.
-- **62 tests** with `node:test`, including an end-to-end run of the whole loop against an in-memory fake of the Jira and
+- **63 tests** with `node:test`, including an end-to-end run of the whole loop against an in-memory fake of the Jira and
   Confluence endpoints, plus a local preview server that runs the real resolvers on the same fakes.
 
 ## Challenges we ran into
@@ -110,6 +110,9 @@ atlassian-forge, jira, confluence, rovo, rovo-agents, mcp, teamwork-graph, forge
 - [ ] `npm run verify` passes, and `npm run lint` passes on Node.js 24 (≥ 24.22.1).
 - [ ] `forge register`, `npm run deploy`, and install on your site for **both** Jira and Confluence.
 - [ ] `forge deploy -e production` and share the production installation link if Devpost asks for one.
+- [x] Sharing link created (production, Jira + Confluence). Short link for the 255-char "Try it out" field: https://is.gd/dEtK8V
+      Full link:
+      https://developer.atlassian.com/console/install/1fba890f-7d17-4999-bfc7-32ad9fe5e271?signature=AYABeO3Oj3%2FKmfwWvuTBNH8GoXgAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMv4kIEmGtUPIzAsC1FqzPv%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKu%2BSo8syeYUUoxthboZ2QFN5aMWgPwNWrHe1HtxPeTG2ruEAoSR0TMBWWr4cYBmz67eLk5vltt%2BUshe64luTiyYfs%3D&product=jira&product=confluence
 - [ ] Walk through the "Try it in two minutes" steps in the README on the real site and record the video
       ([DEMO_SCRIPT.md](DEMO_SCRIPT.md)).
 - [ ] Repository access granted to the accounts the rules name.

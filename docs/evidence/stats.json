@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-12-22T13:25:26.690Z",
+  "mode": "deterministic local run against fake Atlassian APIs (no network)",
+  "metrics": {
+    "requirementsLinked": 2,
+    "jiraIssuesTraced": 3,
+    "gateBeforeEdit": "REFUSED",
+    "coverageGapBlocksRelease": true,
+    "driftedAfterEdit": true,
+    "newlySuspect": [
+      "PUMP-1",
+      "PUMP-2"
+    ],
+    "jiraIssuesNotified": [
+      "PUMP-1",
+      "PUMP-2"
+    ],
+    "suspectLabelApplied": true,
+    "unrelatedBranchAfterEdit": "VERIFIED",
+    "gateAfterEdit": "REFUSED",
+    "codeChangeBlockedForSuspectStory": true,
+    "vagueEvidenceRejected": "6 of 6",
+    "lookupableEvidenceAccepted": "5 of 5",
+    "anonymousClearRefused": true,
+    "vagueClearRefused": true,
+    "baselinePromotedAfterAllCleared": true,
+    "suspectLabelRemovedOnClear": true,
+    "reverifyCommentPosted": true,
+    "commentsPostedDuringLoop": 4,
+    "ledgerEntriesAfterLoop": 11,
+    "ledgerValidAfterLoop": true,
+    "gateAfterReverify": "REFUSED",
+    "whitespaceEditIsNotDrift": true,
+    "tamperCasesDetected": "5 of 5"
+  },
+  "scenarios": [
+    {
+      "name": "spec edit turns exactly the old-text work SUSPECT",
+      "pass": true,
+      "detail": [
+        "PUMP-1",
+        "PUMP-2"
+      ]
+    },
+    {
+      "name": "unrelated branch stays VERIFIED",
+      "pass": true,
+      "detail": "PUMP-3 traces to REQ-2, which did not change"
+    },
+    {
+      "name": "MCP / Rovo action blocks code changes on a SUSPECT story",
+      "pass": true,
+      "detail": "BLOCKED (SUSPECT): do not merge or release changes touching "
+    },
+    {
+      "name": "vague evidence is rejected, lookup-able evidence is accepted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "clearing needs an identity and real evidence",
+      "pass": true,
+      "detail": "Clearing a SUSPECT link must be done by a signed-i"
+    },
+    {
+      "name": "signed re-verification promotes the new text and keeps the ledger intact",
+      "pass": true,
+      "detail": "11 ledger entries"
+    },
+    {
+      "name": "re-wrapping or non-breaking spaces are not drift",
+      "pass": true,
+      "detail": "SHA-256 is computed after whitespace normalisation"
+    },
+    {
+      "name": "ledger tamper detected: edit a past entry",
+      "pass": true,
+      "detail": "broken at seq 3: entry content does not match its hash"
+    },
+    {
+      "name": "ledger tamper detected: edit and re-hash the entry",
+      "pass": true,
+      "detail": "broken at seq 4: previous-hash link does not match"
+    },
+    {
+      "name": "ledger tamper detected: delete an entry",
+      "pass": true,
+      "detail": "broken at seq 3: sequence gap: expected #2, found #3"
+    },
+    {
+      "name": "ledger tamper detected: change the actor",
+      "pass": true,
+      "detail": "broken at seq 1: entry content does not match its hash"
+    },
+    {
+      "name": "ledger tamper detected: break the first link",
+      "pass": true,
+      "detail": "broken at seq 1: previous-hash link does not match"
+    },
+    {
+      "name": "untouched ledger verifies",
+      "pass": true,
+      "detail": "head seq 5"
+    }
+  ],
+  "scenariosPassed": 13,
+  "scenariosTotal": 13
+}

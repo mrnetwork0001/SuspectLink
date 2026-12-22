@@ -5,3 +5,11 @@ static/war-room/dist-preview/
 .env
 .DS_Store
 *.log
+
+# demo film: keep source (script.json, src/), never the renders or audio caches
+video/node_modules
+video/out
+video/.cache
+video/public/audio
+video/public/presenter
+video/public/stills
