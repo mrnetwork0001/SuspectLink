@@ -25,7 +25,7 @@ In regulated software every requirement has to be traced to the code that implem
 | **Demo video** | [youtube.com/watch?v=LtMX41Fd16o](https://www.youtube.com/watch?v=LtMX41Fd16o) · 2:44 · 3840×2160 · Public · Michael Onoja voice-over |
 | **Built for** | IEC 62304, ISO 26262, 21 CFR Part 11 / 820.30 and SOC 2 teams on Jira and Confluence |
 | **Privacy policy** | [gist.github.com/mrnetwork0001](https://gist.github.com/mrnetwork0001/7d5422b3661f3893ac773021486c6678) |
-| **Repo** | `github.com/mrnetwork0001/SuspectLink` (private during the hackathon; access through the install link above) |
+| **Repo** | [github.com/mrnetwork0001/SuspectLink](https://github.com/mrnetwork0001/SuspectLink) (public) |
 
 ![SuspectLink war room after a spec change](docs/images/02-spec-change-cascade.png)
 
