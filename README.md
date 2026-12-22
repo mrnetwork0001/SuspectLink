@@ -126,10 +126,10 @@ npm run forge -- install --site <your-site>.atlassian.net --product confluence
 ### Local preview (no Atlassian site needed)
 
 ```bash
-npm run preview                # http://localhost:4173
+npm run preview                # landing page: http://localhost:4173  ·  app: http://localhost:4173/demo
 ```
 
-This runs the real resolvers, triggers and engine against in-memory storage and fake Jira and Confluence APIs. A control bar edits the spec (firing the real page-update trigger), switches between the project page, issue panel and byline, toggles the theme, and shows the comments SuspectLink posts to Jira.
+The root URL serves the product landing page ([site/index.html](site/index.html)); its **Launch app** button opens the live preview at `/demo`. The preview runs the real resolvers, triggers and engine against in-memory storage and fake Jira and Confluence APIs. A collapsible sidebar switches between the project page, issue panel, byline and evidence tabs, simulates Confluence spec edits (firing the real page-update trigger), shows the comments SuspectLink posts to Jira, and keeps a live release-gate card in view.
 
 ## Tests
 
