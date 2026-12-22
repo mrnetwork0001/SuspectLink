@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SuspectLink: when the spec changes, Done stops counting</title>
+<meta name="description" content="SuspectLink fingerprints every requirement in your Confluence specs, traces it to Jira stories and tests, and flags exactly the work that a spec change invalidated: in Jira, in Confluence, in Rovo and in your coding agent." />
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --ink: #0b1b33;
+    --ink-2: #2a3b55;
+    --muted: #5b6b82;
+    --line: #e3e8ef;
+    --bg: #ffffff;
+    --bg-soft: #f5f7fb;
+    --bg-deep: #0a1628;
+    --blue: #0c66e4;
+    --blue-2: #388bff;
+    --blue-soft: #e9f2ff;
+    --red: #d6362a;
+    --red-soft: #ffeceb;
+    --orange: #c25100;
+    --orange-soft: #fff3eb;
+    --amber: #946f00;
+    --amber-soft: #fff7d6;
+    --green: #1f845a;
+    --green-soft: #dcfff1;
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 16px; -webkit-font-smoothing: antialiased; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, .mono { font-family: var(--mono); font-size: 0.88em; }
+  .wrap { max-width: 1720px; margin: 0 auto; padding: 0 clamp(20px, 5.5vw, 96px); }
+  section { padding: 96px 0; }
+  .eyebrow { font: 700 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin-bottom: 14px; }
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
+  h2 { font-size: clamp(30px, 3.6vw, 44px); margin-bottom: 18px; }
+  h3 { font-size: 19px; margin-bottom: 8px; }
+  .lead { font-size: 19px; color: var(--ink-2); max-width: 860px; }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+  .center .lead { margin-left: auto; margin-right: auto; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 9px; padding: 13px 22px; border-radius: 10px; font-weight: 700; font-size: 15px; border: 1px solid transparent; cursor: pointer; transition: transform .12s ease, box-shadow .2s ease, background .2s ease; text-decoration: none !important; }
+  .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 6px 20px rgba(12,102,228,.28); }
+  .btn-primary:hover { background: #0055cc; transform: translateY(-1px); box-shadow: 0 10px 28px rgba(12,102,228,.34); }
+  .btn-ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: #c4cdd9; transform: translateY(-1px); }
+  .btn-sm { padding: 9px 16px; font-size: 14px; border-radius: 8px; }
+
+  /* Nav */
+  nav.top { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.86); backdrop-filter: saturate(160%) blur(12px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  nav.top.scrolled { border-bottom-color: var(--line); }
+  nav.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 66px; max-width: 1820px; padding: 0 clamp(12px, 2.75vw, 48px); }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--ink); letter-spacing: -0.01em; }
+  .logo img { width: 26px; height: 26px; }
+  .nav-links { display: flex; gap: 26px; font-size: 14.5px; font-weight: 600; }
+  .nav-links a { color: var(--ink-2); }
+  @media (max-width: 920px) { .nav-links { display: none; } }
+
+  /* Hero */
+  .hero { padding: 72px 0 88px; background: radial-gradient(1200px 500px at 80% -10%, #e4efff 0%, rgba(255,255,255,0) 60%), radial-gradient(800px 400px at -10% 20%, #fff1ef 0%, rgba(255,255,255,0) 55%); }
+  .hero-grid { display: grid; grid-template-columns: 1.02fr 1fr; gap: 56px; align-items: center; }
+  @media (max-width: 980px) { .hero-grid { grid-template-columns: 1fr; } }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 22px; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px var(--red-soft); }
+  .hero h1 { font-size: clamp(40px, 5.4vw, 64px); font-weight: 800; letter-spacing: -0.035em; margin-bottom: 22px; }
+  .hero h1 .strike { position: relative; color: var(--muted); }
+  .hero h1 .strike::after { content: ''; position: absolute; left: -2%; right: -2%; top: 54%; height: 5px; background: var(--red); border-radius: 3px; transform: rotate(-3deg); }
+  .hero .lead { font-size: 20px; margin-bottom: 30px; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13.5px; color: var(--muted); }
+  .hero-meta span::before { content: '✓'; color: var(--green); font-weight: 800; margin-right: 6px; }
+
+  /* Live mini demo */
+  .demo-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 30px 80px rgba(11,27,51,.12), 0 4px 14px rgba(11,27,51,.06); overflow: hidden; }
+  .demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--bg-soft); }
+  .demo-bar .dots { display: flex; gap: 6px; }
+  .demo-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: #d5dbe5; display: block; }
+  .gate { font: 800 11px var(--mono); letter-spacing: .06em; padding: 4px 10px; border-radius: 999px; transition: all .3s; }
+  .gate.ok { background: var(--green-soft); color: var(--green); }
+  .gate.bad { background: var(--red-soft); color: var(--red); }
+  .demo-body { padding: 18px; }
+  .spec { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; background: #fcfdff; }
+  .spec-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .spec-line { font-size: 14px; }
+  .spec-line b { font-family: var(--mono); color: var(--blue); margin-right: 6px; }
+  .num { display: inline-block; padding: 0; border-radius: 4px; transition: background .3s, color .3s; }
+  .num.changed { padding: 0 4px; background: var(--orange-soft); color: var(--orange); font-weight: 700; }
+  .hash { font: 11px var(--mono); color: var(--muted); margin-top: 6px; }
+  .hash .old { text-decoration: line-through; color: var(--red); margin-right: 6px; }
+  .cascade { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; position: relative; }
+  .cascade svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .cascade path { fill: none; stroke: #c3cbd8; stroke-width: 1.6; transition: stroke .3s; }
+  .cascade path.hot { stroke: var(--red); stroke-dasharray: 6 4; animation: flow 1.1s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -20; } }
+  .col-title { font: 700 10.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .node { position: relative; z-index: 1; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--green); border-radius: 8px; padding: 8px 9px; margin-bottom: 10px; font-size: 12px; transition: all .35s; }
+  .node .k { font: 700 11px var(--mono); color: var(--blue); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .node .t { font-weight: 600; margin-top: 3px; line-height: 1.3; }
+  .chip { font: 800 9px var(--mono); padding: 2px 5px; border-radius: 3px; background: var(--green-soft); color: var(--green); transition: all .3s; }
+  .node.SUSPECT { border-left-color: var(--red); background: linear-gradient(135deg, var(--red-soft), #fff 70%); }
+  .node.SUSPECT .chip { background: var(--red-soft); color: var(--red); }
+  .node.DRIFTED { border-left-color: var(--orange); background: linear-gradient(135deg, var(--orange-soft), #fff 70%); }
+  .node.DRIFTED .chip { background: var(--orange-soft); color: var(--orange); }
+  .demo-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 18px; border-top: 1px solid var(--line); background: var(--bg-soft); }
+  .demo-foot .msg { font-size: 13px; color: var(--ink-2); min-height: 20px; flex: 1; }
+  .demo-btn { font: 700 13px var(--sans); padding: 9px 14px; border-radius: 8px; border: 1px solid var(--red); background: var(--red-soft); color: var(--red); cursor: pointer; }
+  .demo-btn.reset { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+
+  /* Standards strip */
+  .standards { padding: 30px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; }
+  .standards .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 34px; }
+  .standards .label { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .std { font: 700 15px var(--mono); color: var(--ink-2); letter-spacing: -0.01em; }
+
+  /* Problem */
+  .problem { background: var(--bg-deep); color: #e6edf7; }
+  .problem .eyebrow { color: #ff8f85; }
+  .problem .lead { color: #b8c4d6; }
+  .problem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 40px; }
+  @media (max-width: 920px) { .problem-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .problem-grid { grid-template-columns: 1fr; } }
+  .p-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius); padding: 22px; }
+  .p-card .when { font: 700 12px var(--mono); color: #7fa8ff; margin-bottom: 10px; }
+  .p-card h3 { color: #fff; font-size: 17px; }
+  .p-card p { color: #aab7ca; font-size: 14.5px; margin: 0; }
+  .p-card.bad { border-color: rgba(255,120,110,.45); background: rgba(214,54,42,.1); }
+  .p-card.bad .when { color: #ff8f85; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 52px; counter-reset: step; }
+  @media (max-width: 920px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .steps { grid-template-columns: 1fr; } }
+  .step { position: relative; border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 24px 24px; background: #fff; }
+  .step::before { counter-increment: step; content: counter(step); position: absolute; top: -15px; left: 22px; width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: #fff; font: 800 14px var(--sans); display: grid; place-items: center; box-shadow: 0 0 0 5px #fff; }
+  .step .tag { font: 700 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .step h3 { margin-top: 6px; }
+  .step p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+  /* Features */
+  .features { background: var(--bg-soft); }
+  .f-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+  @media (max-width: 920px) { .f-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .f-grid { grid-template-columns: 1fr; } }
+  .f { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; transition: transform .15s ease, box-shadow .2s ease; }
+  .f:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(11,27,51,.08); }
+  .f .ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 19px; margin-bottom: 14px; background: var(--blue-soft); }
+  .f .ic.r { background: var(--red-soft); } .f .ic.g { background: var(--green-soft); } .f .ic.o { background: var(--orange-soft); } .f .ic.a { background: var(--amber-soft); }
+  .f h4 { margin: 0 0 6px; font-size: 16.5px; }
+  .f p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+  .f ul { margin: 10px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+  .f ul li { margin: 3px 0; }
+
+  /* Status badges */
+  .st { font: 800 11px var(--mono); padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+  .st.VERIFIED { background: var(--green-soft); color: var(--green); }
+  .st.SUSPECT { background: var(--red-soft); color: var(--red); }
+  .st.DRIFTED { background: var(--orange-soft); color: var(--orange); }
+  .st.UNVERIFIED { background: var(--amber-soft); color: var(--amber); }
+  .st.ORPHANED, .st.RETIRED { background: #eef1f5; color: var(--muted); }
+  /* Gallery */
+  .gallery { background: var(--bg-soft); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 36px 0 26px; }
+  .tab { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 9px 16px; font: 700 14px var(--sans); color: var(--ink-2); cursor: pointer; }
+  .tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .shot { display: none; grid-template-columns: 1.7fr 1fr; gap: 32px; align-items: center; }
+  .shot.active { display: grid; }
+  @media (max-width: 920px) { .shot.active { grid-template-columns: 1fr; } }
+  .shot .frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(11,27,51,.12); background: #fff; }
+  .shot .frame img { display: block; width: 100%; height: auto; }
+  .shot .frame.narrow { max-width: 460px; justify-self: center; }
+  .shot h3 { font-size: 24px; margin-bottom: 10px; }
+  .shot p { color: var(--ink-2); }
+  .shot .module { font: 700 12px var(--mono); color: var(--blue); background: var(--blue-soft); padding: 4px 9px; border-radius: 6px; display: inline-block; margin-bottom: 10px; }
+
+  /* AI */
+  .ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 44px; }
+  @media (max-width: 920px) { .ai-grid { grid-template-columns: 1fr; } }
+  .panel { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; }
+  .panel-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--bg-soft); font-weight: 700; font-size: 14.5px; }
+  .panel-head .badge { margin-left: auto; font: 700 11px var(--mono); color: var(--muted); }
+  .chat { padding: 18px; display: flex; flex-direction: column; gap: 12px; font-size: 14.5px; }
+  .bubble { max-width: 92%; padding: 11px 14px; border-radius: 14px; }
+  .bubble.user { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+  .bubble.bot { background: var(--bg-soft); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .bubble.bot strong.refused { color: var(--red); }
+  .bubble.bot ul { margin: 8px 0 0; padding-left: 18px; }
+  .tool-call { align-self: flex-start; font: 12px var(--mono); color: var(--muted); background: #fff; border: 1px dashed var(--line); border-radius: 8px; padding: 6px 10px; }
+  pre.code { margin: 0; padding: 18px; background: #0b1424; color: #c7d4e8; font: 12.5px/1.6 var(--mono); overflow-x: auto; white-space: pre; }
+  pre.code .c { color: #6f84a3; } pre.code .s { color: #8fd18a; } pre.code .k { color: #7fb3ff; } pre.code .b { color: #ff8f85; }
+  /* FAQ */
+  .faq { max-width: 860px; margin: 40px auto 0; }
+  details { border: 1px solid var(--line); border-radius: 12px; padding: 0 20px; margin-bottom: 12px; background: #fff; }
+  summary { cursor: pointer; padding: 18px 0; font-weight: 700; font-size: 16px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--blue); font-size: 22px; line-height: 1; }
+  details[open] summary::after { content: '–'; }
+  details p { margin: 0 0 18px; color: var(--ink-2); font-size: 15px; }
+
+  /* CTA */
+  .cta { background: linear-gradient(135deg, #0c66e4 0%, #0a3f9c 100%); color: #fff; text-align: center; padding: 90px 0; }
+  .cta h2 { color: #fff; }
+  .cta .lead { color: #d6e6ff; margin: 0 auto 30px; }
+  .cta .btn-primary { background: #fff; color: var(--blue); box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+  .cta .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.45); }
+  footer { padding: 34px 0; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .cascade path.hot { animation: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<nav class="top" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><img src="/app/icon.svg" alt="" />SuspectLink</a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#surfaces">Product</a>
+      <a href="#ai">Rovo &amp; MCP</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn btn-primary btn-sm" href="/demo">Launch app</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="pill"><span class="dot"></span> Requirement-change traceability for Jira + Confluence</div>
+      <h1>When the spec changes, <span class="strike">Done</span> stops counting.</h1>
+      <p class="lead">
+        SuspectLink fingerprints every requirement in Confluence and flags <strong>exactly</strong> the Jira work that was
+        verified against the old text, the moment it changes.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/demo">Launch app</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+      <div class="hero-meta">
+        <span>Native Atlassian Forge app</span>
+        <span>Jira + Confluence</span>
+        <span>Rovo agent &amp; MCP server</span>
+      </div>
+    </div>
+
+    <div class="demo-card" aria-label="Interactive demo of a spec change cascade">
+      <div class="demo-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <strong style="font-size:13px">Project MED · traceability</strong>
+        <span class="gate ok" id="gate">RELEASE APPROVED</span>
+      </div>
+      <div class="demo-body">
+        <div class="spec">
+          <div class="spec-head"><span>📄 Confluence · Pump Software Requirements Spec</span><span id="ver">v4</span></div>
+          <div class="spec-line"><b>REQ-101</b>Flow rate MUST NOT exceed <span class="num" id="n1">120 mL/hr</span>; occlusion cutoff within <span class="num" id="n2">500 ms</span>.</div>
+          <div class="hash" id="hash">sha256 36e2dcfd17…</div>
+        </div>
+        <div class="cascade" id="cascade">
+          <svg id="wires"></svg>
+          <div>
+            <div class="col-title">Requirements</div>
+            <div class="node" id="r1"><div class="k">REQ-101 <span class="chip">VERIFIED</span></div><div class="t">Flow cap &amp; occlusion cutoff</div></div>
+            <div class="node" id="r2"><div class="k">REQ-102 <span class="chip">VERIFIED</span></div><div class="t">Signed dosing logs</div></div>
+          </div>
+          <div>
+            <div class="col-title">Jira stories</div>
+            <div class="node" id="s1"><div class="k">MED-500 <span class="chip">VERIFIED</span></div><div class="t">Firmware flow cap</div></div>
+            <div class="node" id="s2"><div class="k">MED-502 <span class="chip">VERIFIED</span></div><div class="t">Ledger writer</div></div>
+          </div>
+          <div>
+            <div class="col-title">Tests</div>
+            <div class="node" id="t1"><div class="k">MED-501 <span class="chip">VERIFIED</span></div><div class="t">HiL flow bench</div></div>
+            <div class="node" id="t2"><div class="k">MED-503 <span class="chip">VERIFIED</span></div><div class="t">Tamper suite</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-foot">
+        <div class="msg" id="msg">Everything is Done and Passed. Try editing the spec.</div>
+        <button class="demo-btn" id="edit">Publish edit: 120 to 150 mL/hr</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="standards">
+  <div class="wrap">
+    <span class="label">Built for teams working under</span>
+    <span class="std">IEC 62304</span><span class="std">ISO 26262</span><span class="std">21 CFR Part 11</span><span class="std">21 CFR 820.30</span><span class="std">SOC 2</span>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The silent failure</div>
+    <h2>Your traceability matrix is right exactly once.</h2>
+    <div class="problem-grid">
+      <div class="p-card"><div class="when">Monday</div><h3>Spec approved</h3><p>REQ-101 caps flow at 120 mL/hr.</p></div>
+      <div class="p-card"><div class="when">Wednesday</div><h3>Work verified</h3><p>Story Done. Bench test Passed.</p></div>
+      <div class="p-card bad"><div class="when">Two weeks later</div><h3>One sentence changes</h3><p>The limit becomes 150. Jira still says Passed.</p></div>
+      <div class="p-card bad"><div class="when">At the audit</div><h3>The gap is found</h3><p>The evidence proves a requirement that no longer exists.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Suspect links, native to Jira and Confluence.</h2>
+    <div class="steps">
+      <div class="step"><div class="tag">Fingerprint</div><h3>Hash each requirement</h3><p>Every <code>REQ-101</code> line on a linked page gets a SHA-256 baseline.</p></div>
+      <div class="step"><div class="tag">Trace</div><h3>Label the Jira work</h3><p>Stories and tests record the hash they were verified against.</p></div>
+      <div class="step"><div class="tag">Flag</div><h3>Catch the edit</h3><p>On publish, only work verified against the old text turns <span class="st SUSPECT">SUSPECT</span>.</p></div>
+      <div class="step"><div class="tag">Re-verify</div><h3>Sign with evidence</h3><p>Once all is re-verified, the new text becomes the baseline.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="eyebrow">Features</div>
+    <h2>Deterministic. Signed. Auditable.</h2>
+    <div class="f-grid">
+      <div class="f"><div class="ic r">🎯</div><h4>Precise propagation</h4><p>Only work verified against changed text is flagged. Unrelated branches stay green.</p></div>
+      <div class="f"><div class="ic r">🚦</div><h4>Release gate</h4><p>Refused while anything is SUSPECT, drifted or untested at HIGH severity.</p></div>
+      <div class="f"><div class="ic g">✍️</div><h4>Signed re-verification</h4><p>Requires an Atlassian identity and evidence an auditor can look up.</p></div>
+      <div class="f"><div class="ic">🧭</div><h4>Where your team works</h4><p>Project war room, issue panel, Confluence byline, Jira comments and labels.</p></div>
+      <div class="f"><div class="ic g">⛓️</div><h4>Hash-chained ledger</h4><p>Every change is chained and checked. Publish a dossier to Confluence in one click.</p></div>
+      <div class="f"><div class="ic o">⚡</div><h4>Never misses an edit</h4><p>Page events trigger instantly, with an hourly re-check as a safety net.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="surfaces">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow">Product</div>
+      <h2>Five places, one verdict.</h2>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-shot="0">War room</button>
+      <button class="tab" data-shot="1">Issue panel</button>
+      <button class="tab" data-shot="2">Confluence byline</button>
+      <button class="tab" data-shot="3">MCP / IDE gate</button>
+      <button class="tab" data-shot="4">Audit ledger</button>
+    </div>
+    <div class="shot active">
+      <div class="frame"><img src="/images/02-spec-change-cascade.png" alt="War room after a spec change" loading="lazy" /></div>
+      <div><span class="module">jira:projectPage</span><h3>The traceability war room</h3><p>Gate, cascade graph and the exact before/after diff for every changed requirement.</p></div>
+    </div>
+    <div class="shot">
+      <div class="frame narrow"><img src="/images/03-issue-panel.png" alt="Drift Guard issue panel" loading="lazy" /></div>
+      <div><span class="module">jira:issuePanel</span><h3>Drift Guard, inside the issue</h3><p>BLOCKED or CLEAR, why, and signed re-verification in place.</p></div>
+    </div>
+    <div class="shot">
+      <div class="frame narrow"><img src="/images/04-confluence-byline.png" alt="Confluence byline" loading="lazy" /></div>
+      <div><span class="module">confluence:contentBylineItem</span><h3>Status on the spec itself</h3><p>Authors see what their edit put at risk, right where they made it.</p></div>
+    </div>
+    <div class="shot">
+      <div class="frame"><img src="/images/05-mcp-gate-dark.png" alt="MCP gate tab in dark mode" loading="lazy" /></div>
+      <div><span class="module">rovo:mcp</span><h3>The answer your coding agent gets</h3><p>The same verdict Rovo, Cursor and Claude Code receive before touching code.</p></div>
+    </div>
+    <div class="shot">
+      <div class="frame"><img src="/images/06-audit-ledger.png" alt="Audit ledger" loading="lazy" /></div>
+      <div><span class="module">Forge KVS · SHA-256 chain</span><h3>An audit trail that checks itself</h3><p>A broken chain is itself a release blocker.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI -->
+<section class="features" id="ai">
+  <div class="wrap">
+    <div class="eyebrow">Rovo agent · MCP server</div>
+    <h2>The same verdict in chat and in your IDE.</h2>
+    <div class="ai-grid">
+      <div class="panel">
+        <div class="panel-head">🤖 Rovo · Compliance Auditor <span class="badge">rovo:agent</span></div>
+        <div class="chat">
+          <div class="bubble user">Is MED safe to release?</div>
+          <div class="tool-call">get-traceability-gaps { projectKey: "MED" }</div>
+          <div class="bubble bot">
+            <strong class="refused">No: release REFUSED.</strong> REQ-101 changed (IEC 62304 §5.5.3), 120 to 150 mL/hr.
+            <ul>
+              <li><b>MED-500</b> firmware story, SUSPECT</li>
+              <li><b>MED-501</b> HiL bench test, SUSPECT</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">⌨️ Cursor / Claude Code <span class="badge">rovo:mcp</span></div>
+<pre class="code"><span class="c"># check-compliance-impact { "issueKey": "MED-500" }</span>
+{
+  <span class="k">"releaseGateDecision"</span>: <span class="b">"REFUSED"</span>,
+  <span class="k">"codeChangeBlocked"</span>: <span class="b">true</span>,
+  <span class="k">"taintSources"</span>: [<span class="s">"REQ-101"</span>],
+  <span class="k">"verdict"</span>: <span class="s">"BLOCKED (SUSPECT): re-verify
+    MED-500 before merging."</span>
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="center"><div class="eyebrow">FAQ</div><h2>Questions teams ask.</h2></div>
+    <div class="faq">
+      <details><summary>Does reformatting a page cause false alarms?</summary><p>No. Whitespace is normalised before hashing; only real changes to words, numbers or symbols count.</p></details>
+      <details><summary>Will one change flag our whole backlog?</summary><p>No. Only work traced to the changed requirement and verified against its old text becomes SUSPECT.</p></details>
+      <details><summary>What if a Confluence event is missed?</summary><p>An hourly re-check re-reads every tracked page, so a missed event delays detection by at most an hour.</p></details>
+      <details><summary>Can an AI agent clear items on its own?</summary><p>No. Clearing needs a signed-in user and verifiable evidence, enforced by the engine for every caller.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="wrap">
+    <h2>Stop treating "Done" as permanent.</h2>
+    <div class="hero-cta" style="justify-content:center">
+      <a class="btn btn-primary" href="/demo">Launch app</a>
+      <a class="btn btn-ghost" href="#how">See how it works</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><b>SuspectLink</b> · Requirement-change traceability for Jira &amp; Confluence · Built on Atlassian Forge</span>
+    <span>Codegeist 2026 · Apps for Specialized Industries</span>
+  </div>
+</footer>
+
+<script>
+  // Sticky nav border
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.12 });
+  document.querySelectorAll('section h2, .step, .f, .p-card, .shot, .panel, details').forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+
+  // Product tour tabs
+  const tabs = document.querySelectorAll('.tab');
+  const shots = document.querySelectorAll('.shot');
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    tabs.forEach((x) => x.classList.toggle('active', x === t));
+    shots.forEach((s, i) => s.classList.toggle('active', String(i) === t.dataset.shot));
+  }));
+
+  // Hero mini demo: same rules as the app, in miniature
+  const edges = [['r1', 's1'], ['s1', 't1'], ['r2', 's2'], ['s2', 't2']];
+  const cascade = document.getElementById('cascade');
+  const svg = document.getElementById('wires');
+  let drifted = false;
+
+  function draw() {
+    const base = cascade.getBoundingClientRect();
+    svg.innerHTML = edges.map(([a, b]) => {
+      const ra = document.getElementById(a).getBoundingClientRect();
+      const rb = document.getElementById(b).getBoundingClientRect();
+      const x1 = ra.right - base.left, y1 = ra.top + ra.height / 2 - base.top;
+      const x2 = rb.left - base.left, y2 = rb.top + rb.height / 2 - base.top;
+      const dx = (x2 - x1) / 2;
+      const hot = drifted && a !== 'r2' && a !== 's2';
+      return `<path class="${hot ? 'hot' : ''}" d="M${x1} ${y1} C${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}"/>`;
+    }).join('');
+  }
+  function setStatus(id, status) {
+    const el = document.getElementById(id);
+    el.className = `node ${status}`;
+    el.querySelector('.chip').textContent = status;
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const msg = document.getElementById('msg');
+  const btn = document.getElementById('edit');
+  const gate = document.getElementById('gate');
+
+  let phase = 0; // 0: clean, 1: drifted, 2: re-verified
+  btn.addEventListener('click', async () => {
+    if (phase === 2) { location.href = '/demo'; return; }
+    btn.disabled = true;
+    if (phase === 0) {
+      phase = 1;
+      document.getElementById('n1').textContent = '150 mL/hr';
+      document.getElementById('n2').textContent = '350 ms';
+      document.getElementById('n1').classList.add('changed');
+      document.getElementById('n2').classList.add('changed');
+      document.getElementById('ver').textContent = 'v5 · just published';
+      document.getElementById('hash').innerHTML = '<span class="old">36e2dcfd17…</span>sha256 854d6f6a2e…';
+      msg.textContent = 'Confluence page event received → re-hashing REQ-101…';
+      await wait(650);
+      drifted = true;
+      setStatus('r1', 'DRIFTED');
+      draw();
+      msg.textContent = 'REQ-101 DRIFTED. Propagating to work verified against the old text…';
+      await wait(650);
+      setStatus('s1', 'SUSPECT');
+      await wait(400);
+      setStatus('t1', 'SUSPECT');
+      gate.className = 'gate bad';
+      gate.textContent = 'RELEASE REFUSED';
+      msg.innerHTML = '<b>MED-500 &amp; MED-501 SUSPECT</b>, commented &amp; labelled in Jira. REQ-102 untouched.';
+      btn.textContent = 'Re-verify with "HiL run #4821"';
+      btn.classList.add('reset');
+    } else {
+      phase = 2;
+      msg.textContent = 'Signed re-verification recorded in the audit ledger…';
+      await wait(500);
+      setStatus('t1', 'VERIFIED');
+      await wait(350);
+      setStatus('s1', 'VERIFIED');
+      await wait(350);
+      drifted = false;
+      setStatus('r1', 'VERIFIED');
+      draw();
+      document.getElementById('n1').classList.remove('changed');
+      document.getElementById('n2').classList.remove('changed');
+      document.getElementById('hash').textContent = 'sha256 854d6f6a2e… (new approved baseline)';
+      gate.className = 'gate ok';
+      gate.textContent = 'RELEASE APPROVED';
+      msg.textContent = 'All downstream work re-verified → new text promoted to baseline.';
+      btn.textContent = 'Launch the real app';
+      btn.classList.remove('reset');
+    }
+    btn.disabled = false;
+  });
+
+  addEventListener('resize', draw);
+  addEventListener('load', draw);
+  draw();
+</script>
+</body>
+</html>
