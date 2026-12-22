@@ -6,7 +6,7 @@
 [![Tests](https://img.shields.io/badge/tests-63%20of%2063%20pass-1f845a)](#measured)
 [![Evidence scenarios](https://img.shields.io/badge/evidence%20scenarios-13%20of%2013%20pass-1f845a)](#measured)
 [![Tamper cases](https://img.shields.io/badge/ledger%20tamper%20cases-5%20of%205%20detected-1f845a)](#measured)
-[![Demo video](https://img.shields.io/badge/demo%20video-2%3A44%20%C2%B7%204K%20%C2%B7%20voice--over-0c66e4)](docs/DEMO_SCRIPT.md)
+[![Demo video](https://img.shields.io/badge/demo%20video-2%3A44%20%C2%B7%204K%20%C2%B7%20voice--over-0c66e4)](https://www.youtube.com/watch?v=LtMX41Fd16o)
 
 **When one sentence changes in a Confluence spec, SuspectLink marks exactly the Jira stories and tests that were verified against the old text as SUSPECT, refuses the release gate, and tells the owners, the Rovo agent and the coding agent, until someone re-verifies that work with signed, lookup-able evidence.**
 
@@ -14,7 +14,7 @@ In regulated software every requirement has to be traced to the code that implem
 
 > **What it means for the V&V engineer.** You open MED-500 in Jira and the Drift Guard panel says **BLOCKED**: REQ-101 changed, here is the old text struck through beside the new text. You re-run the bench test, type `HiL run #4821` into the panel, and sign it with your Atlassian account. When the last dependent item is cleared, the new requirement text becomes the approved baseline, the `suspectlink-suspect` label comes off the issues, and the audit ledger holds a hash-chained record of all of it.
 
-**Demo video** (2:44, 4K, public YouTube link is in the Devpost submission) · **Use it now:** [install on your Atlassian site](https://is.gd/dEtK8V) · **For judges** (#for-the-judges) · **Check every number** (#measured)
+**Demo video:** [YouTube, 2:44, 4K](https://www.youtube.com/watch?v=LtMX41Fd16o) · **Use it now:** [install on your Atlassian site](https://is.gd/dEtK8V) · **For judges** (#for-the-judges) · **Check every number** (#measured)
 
 ## Key links
 
@@ -22,7 +22,7 @@ In regulated software every requirement has to be traced to the code that implem
 | --- | --- |
 | **Use it now** | [is.gd/dEtK8V](https://is.gd/dEtK8V) → Atlassian install page for app `1fba890f-7d17-4999-bfc7-32ad9fe5e271` (Jira + Confluence). Installed and running on `one-atlas-x5u9m.atlassian.net` |
 | **For judges** | [For the judges](#for-the-judges) · [Testing instructions](docs/SUBMISSION.md) · [Demo script](docs/DEMO_SCRIPT.md) |
-| **Demo video** | 2:44 · 3840×2160 · Michael Onoja voice-over · YouTube (Public), link in the Devpost submission |
+| **Demo video** | [youtube.com/watch?v=LtMX41Fd16o](https://www.youtube.com/watch?v=LtMX41Fd16o) · 2:44 · 3840×2160 · Public · Michael Onoja voice-over |
 | **Built for** | IEC 62304, ISO 26262, 21 CFR Part 11 / 820.30 and SOC 2 teams on Jira and Confluence |
 | **Privacy policy** | [gist.github.com/mrnetwork0001](https://gist.github.com/mrnetwork0001/7d5422b3661f3893ac773021486c6678) |
 | **Repo** | `github.com/mrnetwork0001/SuspectLink` (private during the hackathon; access through the install link above) |
@@ -106,7 +106,7 @@ Codegeist 2026 judging criteria, as published on the hackathon page:
 | **Design** (20%) | Screenshots below · the live app (one bundle for the project page, issue panel and Confluence byline, light and dark) · [landing page](site/index.html) and local preview (`npm run preview`) |
 | **Potential Impact** (20%) | [The problem](#the-problem) · regulated standards the clauses are extracted from · [What it means for the V&V engineer](#suspectlink) |
 | **Innovation / Idea** (20%) | [What only SuspectLink does](#what-only-suspectlink-does): hash-exact SUSPECT propagation, rules in the engine across UI, Rovo and MCP, tamper-evident ledger, baseline promotion |
-| **Presentation** (20%) | Demo video (2:44, 4K, voice-over, captions) in the Devpost submission · [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) |
+| **Presentation** (20%) | [Demo video](https://www.youtube.com/watch?v=LtMX41Fd16o) (2:44, 4K, voice-over, captions) · [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) |
 
 ## Status
 
