@@ -3,12 +3,12 @@
 /**
  * Local preview of the SuspectLink Custom UI without a Forge site.
  *
- *   npm run preview            → http://localhost:4173
+ *   npm run preview            → http://localhost:4173 (landing page), /demo (the app)
  *
  * Runs the real resolver, triggers and engine against in-memory storage and the same fake
- * Jira/Confluence APIs the tests use. The control bar lets you edit the Confluence spec (which
- * fires the real page-update trigger), switch surface (project page / issue panel / byline) and
- * theme, and see the comments SuspectLink posts to Jira. Use it to rehearse the demo video; the
+ * Jira/Confluence APIs the tests use. The app shell (site/demo.html) has a sidebar to switch
+ * surface (project page / issue panel / byline) and tab, simulate Confluence spec edits (which
+ * fire the real page-update trigger), toggle the theme and see the comments posted to Jira. Use it to rehearse the demo video; the
  * submission itself must be shown running on a real Atlassian site.
  */
 
@@ -27,6 +27,8 @@ const { fakeAtlassian } = require('../tests/helpers/fakeAtlassian');
 
 const PORT = Number(process.env.PORT || 4173);
 const DIST = path.join(__dirname, '..', 'static', 'war-room', 'dist-preview');
+const SITE = path.join(__dirname, '..', 'site');
+const IMAGES = path.join(__dirname, '..', 'docs', 'images');
 const PROJECT = 'MED';
 
 const fake = fakeAtlassian({ displayName: 'Preview User' });
@@ -71,38 +73,6 @@ function extensionFor(surface, issue) {
   return { project: { key: PROJECT }, type: 'jira:projectPage' };
 }
 
-const CONTROL_PAGE = () => `<!doctype html>
-<html><head><meta charset="utf-8"><title>SuspectLink local preview</title>
-<style>
- body{margin:0;font:13px -apple-system,Segoe UI,sans-serif;background:#091e42;color:#fff}
- .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px}
- .bar b{margin-right:6px} button,select{font:inherit;padding:4px 9px;border-radius:4px;border:1px solid #44546f;background:#172b4d;color:#fff;cursor:pointer}
- button.warn{background:#ae2e24;border-color:#ae2e24} iframe{width:100%;height:calc(100vh - 92px);border:0;background:#fff;display:block}
- #log{font:11px ui-monospace,monospace;color:#b3d4ff;padding:0 12px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-</style></head><body>
-<div class="bar"><b>SuspectLink preview</b>
- <select id="surface"><option value="project">Jira project page</option><option value="issue">Jira issue panel</option><option value="byline">Confluence byline</option></select>
- <select id="issue"></select>
- <select id="theme"><option>light</option><option>dark</option></select>
- <span style="margin-left:12px">Confluence spec:</span>
- <button class="warn" data-edit="req101">Edit REQ-101 (120→150 mL/hr)</button>
- <button class="warn" data-edit="req102">Edit REQ-102 (7→10 years)</button>
- <button class="warn" data-edit="delete103">Delete REQ-103</button>
- <button data-edit="revert">Revert page</button>
- <button id="comments">Jira comments</button>
-</div>
-<div id="log">Ready.</div>
-<iframe id="app"></iframe>
-<script>
- const $=s=>document.querySelector(s);
- function load(){const q=new URLSearchParams({surface:$('#surface').value,issue:$('#issue').value,theme:$('#theme').value});$('#app').src='/app/index.html?'+q;}
- fetch('/__issues').then(r=>r.json()).then(keys=>{$('#issue').innerHTML=keys.map(k=>'<option>'+k+'</option>').join('');load();});
- for(const id of ['surface','issue','theme']) $('#'+id).onchange=load;
- document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=async()=>{const r=await fetch('/__edit/'+b.dataset.edit,{method:'POST'}).then(r=>r.json());$('#log').textContent='Confluence page event → '+JSON.stringify(r);load();});
- $('#comments').onclick=async()=>{const c=await fetch('/__comments').then(r=>r.json());$('#log').textContent=c.length?c.map(x=>x.key+': '+x.text).join('  |  '):'No Jira comments yet.';};
- window.addEventListener('message',e=>{if(e.data&&e.data.type==='suspectlink-preview-open')$('#log').textContent='Would open '+e.data.url+' in the Atlassian site';});
-</script></body></html>`;
-
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
 function readBody(req) {
@@ -143,9 +113,22 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, raw.nodes.filter((n) => n.type === 'STORY' || n.type === 'TEST').map((n) => n.key));
     }
     if (url.pathname === '/__comments') {
-      return send(res, 200, fake.comments.map((c) => ({ key: c.key, text: adfText(c.body).slice(0, 160) })));
+      return send(res, 200, fake.comments.map((c) => {
+        const text = adfText(c.body);
+        return { key: c.key, text: text.length > 360 ? `${text.slice(0, 360).replace(/\s+\S*$/, '')}…` : text };
+      }));
     }
-    if (url.pathname === '/' || url.pathname === '/index.html') return send(res, 200, CONTROL_PAGE(), 'text/html');
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      return send(res, 200, fs.readFileSync(path.join(SITE, 'index.html')), 'text/html');
+    }
+    if (url.pathname === '/demo' || url.pathname === '/demo/') {
+      return send(res, 200, fs.readFileSync(path.join(SITE, 'demo.html')), 'text/html');
+    }
+    if (url.pathname.startsWith('/images/')) {
+      const file = path.normalize(path.join(IMAGES, url.pathname.slice('/images/'.length)));
+      if (!file.startsWith(IMAGES) || !fs.existsSync(file)) return send(res, 404, 'Not found', 'text/plain');
+      return send(res, 200, fs.readFileSync(file), 'image/png');
+    }
     if (url.pathname.startsWith('/app/')) {
       const file = path.normalize(path.join(DIST, url.pathname.slice('/app/'.length)));
       if (!file.startsWith(DIST) || !fs.existsSync(file)) return send(res, 404, 'Not found', 'text/plain');
@@ -164,5 +147,7 @@ if (!fs.existsSync(path.join(DIST, 'index.html'))) {
 }
 
 seed().then(() => {
-  server.listen(PORT, '127.0.0.1', () => console.log(`SuspectLink preview on http://localhost:${PORT}`));
+  server.listen(PORT, '127.0.0.1', () =>
+    console.log(`SuspectLink preview on http://localhost:${PORT} (landing page) · app at http://localhost:${PORT}/demo`)
+  );
 });

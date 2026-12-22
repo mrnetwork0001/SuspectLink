@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SuspectLink · Live preview</title>
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --ink: #0b1b33; --ink-2: #2a3b55; --muted: #5b6b82; --faint: #8a97aa;
+    --line: #e3e8ef; --paper: #f5f7fb; --rail: #f8fafc;
+    --blue: #0c66e4; --blue-soft: #e9f2ff; --deep: #0a1628;
+    --red: #d6362a; --red-soft: #ffeceb; --green: #1f845a; --green-soft: #dcfff1; --amber: #e2a03f;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --soft: 0 1px 0 rgba(11,27,51,.03), 0 1px 3px rgba(11,27,51,.05), 0 12px 32px -16px rgba(11,27,51,.16);
+    --lift: 0 24px 60px -24px rgba(10,22,40,.5);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 14px/1.5 var(--sans); color: var(--ink); background: var(--paper); display: flex; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
+  svg.i { width: 19px; height: 19px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- Sidebar ---------- */
+  aside.side { position: sticky; top: 0; height: 100vh; flex: none; width: 264px; padding: 0 16px; display: flex; flex-direction: column;
+    background: rgba(248,250,252,.9); backdrop-filter: blur(10px); border-right: 1px solid var(--line); transition: width .3s ease, padding .3s ease; z-index: 30; }
+  body.collapsed aside.side { width: 76px; padding: 0 12px; }
+  .brand { height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 6px; text-decoration: none; color: var(--ink); }
+  body.collapsed .brand { justify-content: center; padding: 0; }
+  body.collapsed .brand .name { display: none; }
+  .brand .tile { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center; background: #fff; box-shadow: var(--soft); border: 1px solid var(--line); }
+  .brand .tile img { width: 20px; height: 20px; }
+  .brand .name { font-weight: 800; font-size: 17px; letter-spacing: -.02em; white-space: nowrap; }
+  .brand .name small { display: block; font-size: 11px; font-weight: 600; color: var(--faint); letter-spacing: 0; margin-top: -3px; }
+  .toggle { position: absolute; right: -12px; top: 22px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--faint);
+    display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(11,27,51,.08); transition: color .15s; }
+  .toggle:hover { color: var(--ink); }
+  .toggle svg { width: 14px; height: 14px; transition: transform .3s; }
+  body.collapsed .toggle svg { transform: rotate(180deg); }
+
+  nav.groups { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; margin-top: 8px; }
+  nav.groups::-webkit-scrollbar { display: none; }
+  nav.groups.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+  .glide { position: absolute; left: 0; right: 0; top: 0; z-index: 0; border-radius: 12px; background: #fff; box-shadow: var(--soft); border: 1px solid var(--line);
+    pointer-events: none; transition: transform .2s ease-out, height .2s ease-out, opacity .2s; opacity: 0; }
+  .group + .group { margin-top: 14px; }
+  .group-title { margin: 0 0 4px; padding: 0 12px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+  .group-rule { display: none; height: 1px; margin: 0 12px 12px; background: var(--line); }
+  body.collapsed .group-title { display: none; }
+  body.collapsed .group + .group .group-rule { display: block; }
+  .item { position: relative; z-index: 1; width: 100%; height: 38px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; background: none;
+    border-radius: 12px; cursor: pointer; color: rgba(11,27,51,.62); font-size: 14.5px; text-align: left; transition: color .15s; }
+  .item:hover, .item.active { color: var(--ink); }
+  .item.active { font-weight: 700; }
+  .item.active svg.i { color: var(--blue); }
+  .item.active::before { content: ''; position: absolute; left: -16px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--blue); }
+  .item .label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item.action svg.i { color: var(--red); }
+  .item.action.neutral svg.i { color: var(--faint); }
+  .badge { border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--red-soft); color: var(--red); }
+  .badge.blue { background: var(--blue-soft); color: var(--blue); }
+  .badge[hidden] { display: none; }
+  body.collapsed .item { justify-content: center; padding: 0; gap: 0; }
+  body.collapsed .item .label { display: none; }
+  body.collapsed .item.active::before { display: none; }
+  body.collapsed .item .badge { position: absolute; top: 6px; right: 10px; width: 8px; height: 8px; padding: 0; font-size: 0; background: var(--red); box-shadow: 0 0 0 2px var(--rail); }
+  body.collapsed .item .badge.blue { background: var(--blue); }
+
+  /* Tooltips on the collapsed rail */
+  [data-tip] { position: relative; }
+  body.collapsed [data-tip]:hover::after { content: attr(data-tip); position: absolute; left: calc(100% + 14px); top: 50%; transform: translateY(-50%); white-space: nowrap;
+    background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; box-shadow: var(--lift); z-index: 60; pointer-events: none; }
+
+  .foot { padding: 10px 0 14px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); }
+  .status { display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  body.collapsed .status { justify-content: center; padding: 0; }
+  body.collapsed .status span.txt { display: none; }
+  .ping { position: relative; width: 8px; height: 8px; flex: none; }
+  .ping::before, .ping::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #22a06b; }
+  .ping::before { animation: ping 1.6s cubic-bezier(0,0,.2,1) infinite; opacity: .6; }
+  @keyframes ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+
+  .gate-card { border-radius: 16px; background: var(--deep); color: #fff; padding: 14px 16px; box-shadow: var(--lift); overflow: hidden; position: relative; }
+  .gate-card::after { content: ''; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(56,139,255,.25), transparent 70%); }
+  .gate-card .row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,.6); }
+  .gate-card .decision { margin-top: 2px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+  .gate-card .decision.REFUSED { color: #ff8f85; } .gate-card .decision.APPROVED { color: #7ee2b8; }
+  .gate-card .sub { margin-top: 2px; font-size: 12px; color: rgba(255,255,255,.6); }
+  .gate-card .meter { margin-top: 10px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .gate-card .meter i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #388bff, #7ee2b8); transition: width .5s ease; }
+  .gate-card .ledger { white-space: nowrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); font-size: 12px; color: rgba(255,255,255,.8); display: flex; align-items: center; gap: 6px; }
+  .gate-card .ledger code { font: 11px var(--mono); color: rgba(255,255,255,.45); margin-left: auto; }
+  .gate-mini { display: none; width: 44px; height: 44px; margin: 0 auto; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: var(--soft); place-items: center; }
+  .gate-mini svg.i { width: 20px; height: 20px; }
+  .gate-mini.REFUSED { color: var(--red); } .gate-mini.APPROVED { color: var(--green); }
+  body.collapsed .gate-card { display: none; }
+  body.collapsed .gate-mini { display: grid; }
+
+  /* ---------- Main ---------- */
+  main { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; }
+  header.top { height: 64px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 28px; }
+  header.top h1 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+  header.top p { margin: 0; font-size: 13px; color: var(--muted); }
+  header.top .spacer { flex: 1; }
+  .ctl { height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+    font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; box-shadow: 0 1px 2px rgba(11,27,51,.04); }
+  .ctl:hover { border-color: #c4cdd9; }
+  .ctl svg.i { width: 16px; height: 16px; }
+  select.ctl { padding-right: 28px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b6b82' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; }
+  select.ctl[hidden] { display: none; }
+  .stage { flex: 1; min-height: 0; padding: 0 28px 24px; }
+  .frame { height: 100%; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: var(--soft); }
+  .frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .frame.narrow { max-width: 600px; padding: 14px; }
+
+  .activity { height: 100%; overflow-y: auto; padding: 22px; }
+  .activity .empty { color: var(--muted); text-align: center; padding: 60px 20px; }
+  .comment { display: flex; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  .comment + .comment { margin-top: 12px; }
+  .comment .av { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--blue-soft); }
+  .comment .av img { width: 18px; height: 18px; }
+  .comment .key { font: 700 12px var(--mono); color: var(--blue); }
+  .comment p { margin: 4px 0 0; color: var(--ink-2); }
+
+  .toast { position: fixed; right: 24px; bottom: 24px; max-width: 420px; padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 13px;
+    box-shadow: var(--lift); opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; pointer-events: none; z-index: 80; }
+  .toast.on { opacity: 1; transform: none; }
+
+  body.dark { --paper: #0d1726; --line: #22324a; --ink: #e6edf7; --ink-2: #c3cede; --muted: #8fa0b8; --faint: #6f819b; --rail: #101c2e; }
+  body.dark aside.side { background: rgba(16,28,46,.92); }
+  body.dark .glide, body.dark .ctl, body.dark .toggle, body.dark .brand .tile, body.dark .gate-mini, body.dark .comment, body.dark .frame { background: #15233a; }
+  body.dark select.ctl { background-color: #15233a; }
+  body.dark .item { color: rgba(230,237,247,.6); }
+  body.dark .item:hover, body.dark .item.active { color: #fff; }
+  body.dark .toast { background: #fff; color: var(--deep); }
+
+  @media (max-width: 900px) { aside.side { width: 76px; padding: 0 12px; } body:not(.collapsed) .toggle { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+  <symbol id="i-chain" viewBox="0 0 24 24"><rect x="2" y="8" width="8" height="8" rx="2"/><rect x="14" y="8" width="8" height="8" rx="2"/><path d="M10 12h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+</svg>
+
+<aside class="side" aria-label="App navigation">
+  <a class="brand" href="/" data-tip="SuspectLink home">
+    <span class="tile"><img src="/app/icon.svg" alt="" /></span>
+    <span class="name">SuspectLink<small>Project MED</small></span>
+  </a>
+  <button class="toggle" id="toggle" type="button" aria-label="Collapse sidebar"><svg class="i"><use href="#i-chev"/></svg></button>
+
+  <nav class="groups" id="groups" aria-label="Sections">
+    <span class="glide" id="glide"></span>
+
+    <div class="group">
+      <div class="group-rule"></div>
+      <p class="group-title">Jira</p>
+      <button class="item" data-view="war" data-tip="War room"><svg class="i"><use href="#i-dash"/></svg><span class="label">War room</span><span class="badge" id="b-war" hidden></span></button>
+      <button class="item" data-view="issue" data-tip="Issue panel"><svg class="i"><use href="#i-panel"/></svg><span class="label">Issue panel</span></button>
+      <button class="item" data-view="activity" data-tip="Jira activity"><svg class="i"><use href="#i-chat"/></svg><span class="label">Jira activity</span><span class="badge blue" id="b-act" hidden></span></button>
+    </div>
+
+    <div class="group">
+      <div class="group-rule"></div>
+      <p class="group-title">Confluence</p>
+      <button class="item" data-view="byline" data-tip="Spec byline"><svg class="i"><use href="#i-file"/></svg><span class="label">Spec byline</span></button>
+      <button class="item" data-view="sources" data-tip="Spec sources"><svg class="i"><use href="#i-link"/></svg><span class="label">Spec sources</span></button>
+    </div>
+
+    <div class="group">
+      <div class="group-rule"></div>
+      <p class="group-title">Evidence</p>
+      <button class="item" data-view="mcp" data-tip="MCP / IDE gate"><svg class="i"><use href="#i-term"/></svg><span class="label">MCP / IDE gate</span></button>
+      <button class="item" data-view="ledger" data-tip="Audit ledger"><svg class="i"><use href="#i-chain"/></svg><span class="label">Audit ledger</span></button>
+      <button class="item" data-view="dossier" data-tip="Audit dossier"><svg class="i"><use href="#i-check"/></svg><span class="label">Audit dossier</span></button>
+    </div>
+
+    <div class="group">
+      <div class="group-rule"></div>
+      <p class="group-title">Simulate a spec edit</p>
+      <button class="item action" data-edit="req101" data-tip="Edit REQ-101: 120 to 150 mL/hr" title="Change the flow cap from 120 to 150 mL/hr"><svg class="i"><use href="#i-edit"/></svg><span class="label">Edit REQ-101</span></button>
+      <button class="item action" data-edit="req102" data-tip="Edit REQ-102: 7 to 10 years" title="Change log retention from 7 to 10 years"><svg class="i"><use href="#i-edit"/></svg><span class="label">Edit REQ-102</span></button>
+      <button class="item action" data-edit="delete103" data-tip="Delete REQ-103"><svg class="i"><use href="#i-trash"/></svg><span class="label">Delete REQ-103</span></button>
+      <button class="item action neutral" data-edit="revert" data-tip="Revert the page"><svg class="i"><use href="#i-undo"/></svg><span class="label">Revert page</span></button>
+    </div>
+  </nav>
+
+  <div class="foot">
+    <div class="status" data-tip="Preview on fake Atlassian APIs"><span class="ping"></span><span class="txt">Preview · fake Atlassian APIs</span></div>
+    <div class="gate-card" id="gate-card">
+      <div class="row"><span>Release gate</span><svg class="i" style="width:16px;height:16px;color:#7fb3ff"><use href="#i-shield"/></svg></div>
+      <div class="decision" id="g-decision">…</div>
+      <div class="sub" id="g-sub">&nbsp;</div>
+      <div class="meter"><i id="g-meter" style="width:0"></i></div>
+      <div class="ledger"><span id="g-ledger">Ledger</span><code id="g-hash"></code></div>
+    </div>
+    <div class="gate-mini" id="gate-mini" data-tip="Release gate"><svg class="i"><use href="#i-shield"/></svg></div>
+  </div>
+</aside>
+
+<main>
+  <header class="top">
+    <div>
+      <h1 id="title">War room</h1>
+      <p id="subtitle"></p>
+    </div>
+    <span class="spacer"></span>
+    <select class="ctl" id="issue" hidden aria-label="Jira issue"></select>
+    <button class="ctl" id="theme" type="button"><svg class="i"><use href="#i-moon"/></svg><span>Dark</span></button>
+    <a class="ctl" href="/" style="text-decoration:none"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
+  </header>
+  <div class="stage">
+    <div class="frame" id="frame"><iframe id="app" title="SuspectLink"></iframe></div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const VIEWS = {
+    war:      { title: 'War room', sub: 'jira:projectPage · release gate, cascade graph and inspector', surface: 'project', tab: 'inspect' },
+    issue:    { title: 'Issue panel', sub: 'jira:issuePanel · Drift Guard inside a traced issue', surface: 'issue', narrow: true },
+    activity: { title: 'Jira activity', sub: 'Comments SuspectLink has posted to Jira issues' },
+    byline:   { title: 'Spec byline', sub: 'confluence:contentBylineItem · status on the spec page', surface: 'byline', narrow: true },
+    sources:  { title: 'Spec sources', sub: 'Linked Confluence pages and Jira sync', surface: 'project', tab: 'sources' },
+    mcp:      { title: 'MCP / IDE gate', sub: 'rovo:mcp · the verdict your coding agent receives', surface: 'project', tab: 'mcp' },
+    ledger:   { title: 'Audit ledger', sub: 'SHA-256 hash-chained history, verified on every evaluation', surface: 'project', tab: 'ledger' },
+    dossier:  { title: 'Audit dossier', sub: 'Publish a traceability dossier to Confluence', surface: 'project', tab: 'dossier' },
+  };
+  let view = new URLSearchParams(location.search).get('view') || 'war';
+  if (!VIEWS[view]) view = 'war';
+  let theme = localStorage.getItem('suspectlink.theme') || 'light';
+
+  // ----- Collapse -----
+  if (localStorage.getItem('suspectlink.sidebar') === 'collapsed') document.body.classList.add('collapsed');
+  $('#toggle').onclick = () => {
+    const c = document.body.classList.toggle('collapsed');
+    localStorage.setItem('suspectlink.sidebar', c ? 'collapsed' : 'open');
+    $('#toggle').setAttribute('aria-label', c ? 'Expand sidebar' : 'Collapse sidebar');
+    setTimeout(toActive, 320);
+  };
+
+  // ----- Gliding pill -----
+  const groups = $('#groups'), glide = $('#glide');
+  function moveTo(el) {
+    if (!el) { glide.style.opacity = 0; return; }
+    const r = el.getBoundingClientRect(), n = groups.getBoundingClientRect();
+    glide.style.transform = `translateY(${r.top - n.top + groups.scrollTop}px)`;
+    glide.style.height = r.height + 'px';
+    glide.style.opacity = 1;
+  }
+  const toActive = () => moveTo(groups.querySelector('.item.active'));
+  groups.addEventListener('pointerover', (e) => { const t = e.target.closest('.item'); if (t) moveTo(t); });
+  groups.addEventListener('pointerleave', toActive);
+  addEventListener('resize', toActive);
+  const fade = () => groups.classList.toggle('more', groups.scrollTop + groups.clientHeight < groups.scrollHeight - 4);
+  groups.addEventListener('scroll', fade, { passive: true });
+  addEventListener('resize', fade);
+  new ResizeObserver(fade).observe(groups);
+
+  // ----- Views -----
+  function render() {
+    const v = VIEWS[view];
+    document.querySelectorAll('.item[data-view]').forEach((b) => {
+      const on = b.dataset.view === view;
+      b.classList.toggle('active', on);
+      b.toggleAttribute('aria-current', on);
+    });
+    toActive();
+    $('#title').textContent = v.title;
+    $('#subtitle').textContent = v.sub;
+    $('#issue').hidden = view !== 'issue';
+    $('#frame').classList.toggle('narrow', !!v.narrow);
+    history.replaceState(null, '', view === 'war' ? '/demo' : '/demo?view=' + view);
+    if (view === 'activity') return renderActivity();
+    const q = new URLSearchParams({ surface: v.surface, issue: $('#issue').value, theme });
+    if (v.tab) q.set('tab', v.tab);
+    $('#frame').innerHTML = '<iframe id="app" title="SuspectLink"></iframe>';
+    $('#app').src = '/app/index.html?' + q;
+  }
+  document.querySelectorAll('.item[data-view]').forEach((b) => (b.onclick = () => { view = b.dataset.view; render(); }));
+  $('#issue').onchange = render;
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  async function renderActivity() {
+    const list = await fetch('/__comments').then((r) => r.json());
+    $('#frame').innerHTML = '<div class="activity">' + (list.length
+      ? list.slice().reverse().map((c) => `<div class="comment"><span class="av"><img src="/app/icon.svg" alt=""></span><div><span class="key">${esc(c.key)}</span><p>${esc(c.text)}</p></div></div>`).join('')
+      : '<div class="empty">No comments yet. Simulate a spec edit and SuspectLink will comment on the affected Jira issues.</div>') + '</div>';
+  }
+
+  // ----- Theme -----
+  function applyTheme() {
+    document.body.classList.toggle('dark', theme === 'dark');
+    $('#theme').innerHTML = theme === 'dark'
+      ? '<svg class="i"><use href="#i-sun"/></svg><span>Light</span>'
+      : '<svg class="i"><use href="#i-moon"/></svg><span>Dark</span>';
+  }
+  $('#theme').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('suspectlink.theme', theme); applyTheme(); render(); };
+
+  // ----- Spec edits -----
+  let toastTimer;
+  function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 4200); }
+  document.querySelectorAll('.item[data-edit]').forEach((b) => (b.onclick = async () => {
+    const r = await fetch('/__edit/' + b.dataset.edit, { method: 'POST' }).then((x) => x.json());
+    toast('Confluence page event received. ' + (r && r.ok === false ? r.error : 'SuspectLink re-hashed the spec and updated Jira.'));
+    await refresh();
+    render();
+  }));
+  addEventListener('message', (e) => { if (e.data && e.data.type === 'suspectlink-preview-open') toast('Would open ' + e.data.url + ' on the Atlassian site'); });
+
+  // ----- Live gate, badges -----
+  async function refresh() {
+    try {
+      const res = await fetch('/__invoke', { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ functionKey: 'getGraphState', payload: {}, surface: 'project' }) }).then((r) => r.json());
+      if (!res.ok) return;
+      const g = res.data, gate = g.releaseGate, led = g.ledgerIntegrity;
+      $('#g-decision').textContent = gate.decision;
+      $('#g-decision').className = 'decision ' + gate.decision;
+      $('#gate-mini').className = 'gate-mini ' + gate.decision;
+      $('#gate-mini').dataset.tip = 'Release ' + gate.decision.toLowerCase() + ' · ' + gate.complianceScore + '% compliant';
+      const parts = [];
+      if (gate.suspectCount) parts.push(gate.suspectCount + ' suspect');
+      if (gate.driftedCount) parts.push(gate.driftedCount + ' changed');
+      if (gate.unverifiedCount) parts.push(gate.unverifiedCount + ' untested');
+      $('#g-sub').textContent = gate.complianceScore + '% compliant' + (parts.length ? ' · ' + parts.join(' · ') : '');
+      $('#g-meter').style.width = gate.complianceScore + '%';
+      $('#g-ledger').textContent = led.valid ? "Ledger intact" : 'Ledger broken';
+      $('#g-hash').textContent = (led.headHash || '').slice(0, 8);
+      const problems = gate.suspectCount + gate.driftedCount;
+      $('#b-war').hidden = !problems; $('#b-war').textContent = problems;
+      const comments = await fetch('/__comments').then((r) => r.json());
+      $('#b-act').hidden = !comments.length; $('#b-act').textContent = comments.length;
+    } catch { /* server restarting */ }
+  }
+
+  fetch('/__issues').then((r) => r.json()).then((keys) => {
+    $('#issue').innerHTML = keys.map((k) => `<option>${esc(k)}</option>`).join('');
+    applyTheme(); render(); refresh();
+    setInterval(refresh, 4000);
+  });
+  if (document.fonts) document.fonts.ready.then(toActive);
+</script>
+</body>
+</html>
