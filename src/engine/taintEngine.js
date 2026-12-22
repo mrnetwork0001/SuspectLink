@@ -143,6 +143,26 @@ function storageToLines(storageHtml) {
   let s = String(storageHtml || '');
   // Drop code/noformat macro bodies: requirement IDs inside code samples are not requirements.
   s = s.replace(/<ac:structured-macro[^>]*ac:name="(?:code|noformat)"[\s\S]*?<\/ac:structured-macro>/gi, '\n');
+  // Tables first: one line per row, cells joined by tabs. Confluence's editor wraps cell content in
+  // <p> tags, so turning </p> into a line break before reading the cells would split a row apart.
+  const tableLines = [];
+  s = s.replace(/<table\b[\s\S]*?<\/table>/gi, (table) => {
+    const start = tableLines.length;
+    for (const row of table.match(/<tr\b[\s\S]*?<\/tr>/gi) || []) {
+      const cells = (row.match(/<t[dh]\b[^>]*>[\s\S]*?<\/t[dh]>/gi) || []).map((cell) =>
+        decodeEntities(
+          cell
+            .replace(/<br\s*\/?>/gi, ' ')
+            .replace(/<\/(?:p|li|h[1-6]|div)>/gi, ' ')
+            .replace(/<[^>]+>/g, '')
+        )
+          .replace(/\s+/g, ' ')
+          .trim()
+      );
+      tableLines.push(cells.join('\t'));
+    }
+    return `\n${tableLines.map((_, i) => `\u0000${start + i}\u0000`).join('\n')}\n`;
+  });
   s = s.replace(/<br\s*\/?>/gi, '\n');
   s = s.replace(/<\/(?:p|li|h[1-6]|tr|div|blockquote|pre|ac:task)>/gi, '\n');
   s = s.replace(/<\/(?:td|th)>/gi, '\t');
@@ -150,7 +170,10 @@ function storageToLines(storageHtml) {
   s = decodeEntities(s);
   return s
     .split('\n')
-    .map((line) => line.replace(/[  ]+/g, ' ').replace(/ *\t */g, '\t').trim())
+    .map((line) => {
+      const marker = line.trim().match(/^\u0000(\d+)\u0000$/);
+      return marker ? tableLines[Number(marker[1])] : line.replace(/[ \u00a0]+/g, ' ').replace(/ *\t */g, '\t').trim();
+    })
     .filter(Boolean);
 }
 

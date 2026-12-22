@@ -129,3 +129,24 @@ test('titles derived from requirement text follow edits; curated titles do not',
   ({ graph } = applySpecSnapshot(demo, page(1), [{ id: 'REQ-101', text: 'Completely new text for the pump.' }]));
   assert.equal(graph.nodes.find((n) => n.id === 'REQ-101').title, curated);
 });
+
+test('reads table rows whose cells are wrapped in paragraphs (Confluence editor save)', () => {
+  // After a page is edited in the Confluence editor, every cell is wrapped in <p> tags.
+  const html =
+    '<p>Intro: REQ-999 is mentioned mid-sentence and ignored.</p>' +
+    '<table><tbody>' +
+    '<tr><th><p>ID</p></th><th><p>Severity</p></th><th><p>Requirement</p></th></tr>' +
+    '<tr><td><p><strong>REQ-101</strong></p></td><td><p>CRITICAL</p></td><td><p>Maximum flow MUST NOT exceed 150 mL/hr (IEC 62304 §5.5.3).</p></td></tr>' +
+    '<tr><td><p>REQ-102</p></td><td><p>HIGH</p></td><td><p>Logs MUST be signed.</p></td></tr>' +
+    '</tbody></table><p>REQ-104: The system MUST log out.</p>';
+  const { requirements } = extractRequirements(html);
+  assert.deepEqual(
+    requirements.map((r) => [r.id, r.severity, r.text]),
+    [
+      ['REQ-101', 'CRITICAL', 'Maximum flow MUST NOT exceed 150 mL/hr (IEC 62304 §5.5.3).'],
+      ['REQ-102', 'HIGH', 'Logs MUST be signed.'],
+      ['REQ-104', 'HIGH', 'The system MUST log out.'],
+    ]
+  );
+  assert.deepEqual(requirements[0].clauses, ['IEC 62304 §5.5.3']);
+});
